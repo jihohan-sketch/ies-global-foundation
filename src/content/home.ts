@@ -2,9 +2,28 @@
  * Home page copy. Edit wording here; the components only lay it out.
  */
 
+/**
+ * A photograph from IES's own work. `src` is a path under src/assets; `alt`
+ * describes what is in the frame; `caption` names the event and place. Alt
+ * text and captions are carried over from the previous site's activity log.
+ */
+export interface Photo {
+  src: string
+  alt: string
+  caption: string
+}
+
+const environmentalForum = 'Fourth Ethics Forum, Nowon-gu Council, Seoul, March 2026'
+const nanoom = 'Volunteering with Nanoom Korea, IES Korea'
+
 export const hero = {
   eyebrow: 'IES Global Foundation',
   headline: 'Keeping IES strong beyond graduation.',
+  photo: {
+    src: '/activities/environmental-ethics-forum/assembly.jpg',
+    alt: 'Ten IES students standing with Minister Sunghwan Kim beneath a banner reading “Environmental Ethics Forum — Ethical Policy for a Sustainable Future”.',
+    caption: environmentalForum,
+  } satisfies Photo,
   body: 'IES Global Foundation connects our national branches and brings together founders and former leaders to support the students who lead next.',
   primary: { label: 'Meet the Leadership Council', anchor: 'council' },
   secondary: { label: 'Explore our branches', anchor: 'branches' },
@@ -18,6 +37,66 @@ export const purpose = {
     'IES Global Foundation provides the structure for leadership to continue across those transitions. National branches remain led by current students, while former leaders can pass on experience, preserve important relationships and records, and support the next team.',
   ],
   aim: 'Our aim is for every incoming leader to inherit a functioning organization and people they can turn to for help.',
+  photos: [
+    {
+      src: '/activities/environmental-ethics-forum/chamber.jpg',
+      alt: 'IES students seated at the desks of a council chamber with printed briefs and microphones in front of them.',
+      caption: environmentalForum,
+    },
+    {
+      src: '/activities/environmental-ethics-forum/podium.jpg',
+      alt: 'Two IES students speaking from the chamber’s twin podiums.',
+      caption: environmentalForum,
+    },
+  ] satisfies Photo[],
+}
+
+/**
+ * The photo reel between Branches and the Council: students' work as it
+ * happens. Programs themselves are described on the branch sites.
+ */
+export const reel = {
+  heading: 'The work students lead',
+  intro:
+    'Forums, service, and partnerships are planned and run by students. These are a few of the rooms they have led.',
+  photos: [
+    {
+      src: '/activities/environmental-ethics-forum/delegates.jpg',
+      alt: 'Two IES students at a council desk, one speaking into a microphone while the other reads from a brief.',
+      caption: environmentalForum,
+    },
+    {
+      src: '/activities/nanoom-korea-partnership/team.jpg',
+      alt: 'IES volunteers in Nanoom Korea vests photographed together.',
+      caption: nanoom,
+    },
+    {
+      src: '/activities/environmental-ethics-forum/group.jpg',
+      alt: 'The forum participants photographed together in the council chamber at the close of the session.',
+      caption: environmentalForum,
+    },
+    {
+      src: '/activities/nanoom-korea-partnership/home-visit.jpg',
+      alt: 'IES volunteers seated on the floor with residents during a home visit.',
+      caption: nanoom,
+    },
+    {
+      src: '/activities/environmental-ethics-forum/speaking.jpg',
+      alt: 'An IES student speaking into a desk microphone from the council benches.',
+      caption: environmentalForum,
+    },
+    {
+      src: '/activities/nanoom-korea-partnership/serving.jpg',
+      alt: 'Volunteers plating and serving food.',
+      caption: nanoom,
+    },
+  ] satisfies Photo[],
+}
+
+export const closingCta = {
+  heading: 'Talk to the Foundation',
+  body: 'Questions about the Foundation, the Leadership Council, or a leadership handover come here. For programs, events, and chapters, contact your national branch.',
+  primary: { label: 'Contact the Foundation', href: '/contact' },
 }
 
 export const branchesCopy = {

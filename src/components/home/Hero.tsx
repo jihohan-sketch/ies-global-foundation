@@ -1,116 +1,97 @@
 import { Link } from 'react-router-dom'
 import { hero } from '@/content/home'
+import { councilMembers } from '@/content/leadership'
+import { branches } from '@/content/site'
+import { SIZES } from '@/lib/images'
+import { PhotoFigure } from '@/components/ui/PhotoFigure'
 
 /**
- * Successive teams drawn as overlapping terms. Each solid bar is a term in
- * office; it overlaps the next at the handover, then continues as a dotted
- * line — the former leader's continuing support.
+ * Facts the site can stand behind, each derived from data rather than typed
+ * in: the founding year is in the structured data, the rest are counts of
+ * published records. A count of zero is left out.
  */
-function HandoverFigure() {
-  const rows = [
-    { y: 46, start: 24, end: 196 },
-    { y: 116, start: 164, end: 330 },
-    { y: 186, start: 298, end: 416 },
+function facts() {
+  const list = [
+    { value: '2023', label: 'Founded in Seoul' },
+    { value: String(branches.length), label: 'National branches, each led by students' },
   ]
-  return (
-    <figure className="fade-in w-full max-w-[30rem] lg:justify-self-end">
-      <svg viewBox="0 0 440 220" className="h-auto w-full" aria-hidden focusable="false">
-        {rows.map((r, i) => (
-          <g key={r.y}>
-            {r.end < 416 && (
-              <line
-                x1={r.end}
-                y1={r.y}
-                x2={416}
-                y2={r.y}
-                stroke="var(--color-gold-600)"
-                strokeWidth="3.5"
-                strokeLinecap="round"
-                strokeDasharray="0.5 10"
-              />
-            )}
-            <line
-              x1={r.start}
-              y1={r.y}
-              x2={r.end}
-              y2={r.y}
-              stroke="var(--color-navy-500)"
-              strokeWidth="10"
-              strokeLinecap="round"
-            />
-            {i < rows.length - 1 && (
-              <path
-                d={`M${r.end - 16} ${r.y + 12} V${rows[i + 1].y - 12}`}
-                stroke="var(--color-gold-800)"
-                strokeWidth="1.5"
-                markerEnd="url(#handover-arrow)"
-              />
-            )}
-          </g>
-        ))}
-        <defs>
-          <marker
-            id="handover-arrow"
-            viewBox="0 0 10 10"
-            refX="5"
-            refY="5"
-            markerWidth="7"
-            markerHeight="7"
-            orient="auto-start-reverse"
-          >
-            <path d="M1 1 L9 5 L1 9" fill="none" stroke="var(--color-gold-800)" strokeWidth="1.6" />
-          </marker>
-        </defs>
-      </svg>
-      <figcaption>
-        <span className="sr-only">
-          Diagram: successive leadership teams overlap at each handover, and former leaders keep
-          supporting the teams that follow.
-        </span>
-        <ul aria-hidden className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-[0.8125rem] text-slate">
-          <li className="flex items-center gap-2">
-            <span className="block h-[5px] w-6 rounded-full bg-navy-500" /> Term in office
-          </li>
-          <li className="flex items-center gap-2">
-            <span className="block h-px w-4 bg-gold-800" />
-            <span className="-ml-2 text-gold-800">↓</span> Handover
-          </li>
-          <li className="flex items-center gap-2">
-            <span className="block w-6 border-t-[3px] border-dotted border-gold-600" /> Continuing
-            support
-          </li>
-        </ul>
-      </figcaption>
-    </figure>
-  )
+  if (councilMembers.length > 0) {
+    list.push({ value: String(councilMembers.length), label: 'Members of the Leadership Council' })
+  }
+  return list
 }
 
 export function Hero() {
   return (
-    <section aria-labelledby="hero-heading" className="bg-paper">
-      <div className="container-page grid items-center gap-14 py-16 md:py-24 lg:grid-cols-[1.25fr_1fr] lg:gap-16 lg:py-28">
-        <div className="fade-in">
-          <p className="eyebrow">{hero.eyebrow}</p>
-          <h1 id="hero-heading" className="text-display mt-5 max-w-[16ch] text-navy">
+    <section
+      aria-labelledby="hero-heading"
+      data-ground="dark"
+      className="relative overflow-hidden bg-navy text-paper"
+    >
+      {/* A faint gold arc behind the headline, echoing the IES mark. */}
+      <svg
+        aria-hidden
+        focusable="false"
+        viewBox="0 0 800 800"
+        className="pointer-events-none absolute -top-64 -left-72 h-[56rem] w-[56rem] opacity-[0.14]"
+      >
+        <path
+          d="M80 520 A340 340 0 0 1 720 280"
+          fill="none"
+          stroke="var(--color-gold)"
+          strokeWidth="2"
+        />
+        <circle cx="400" cy="400" r="300" fill="none" stroke="var(--color-mist)" strokeWidth="1" />
+      </svg>
+
+      <div className="container-page relative grid items-end gap-12 pt-14 pb-14 md:pt-20 lg:grid-cols-[1.05fr_1fr] lg:gap-16 lg:pt-24 lg:pb-20">
+        <div>
+          <p className="hero-line eyebrow">{hero.eyebrow}</p>
+          <h1 id="hero-heading" className="hero-line text-display mt-5 max-w-[13ch] text-paper">
             {hero.headline}
           </h1>
-          <p className="text-lead mt-7 max-w-[38rem] text-ink-soft">{hero.body}</p>
-          <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
+          <p className="hero-line text-lead mt-7 max-w-[34rem] text-mist">{hero.body}</p>
+          <div className="hero-line mt-10 flex flex-wrap items-center gap-3">
             <Link
               to={{ pathname: '/', hash: hero.primary.anchor }}
-              className="inline-flex items-center gap-2 rounded-sm bg-navy px-6 py-3.5 text-[0.9375rem] font-medium text-paper transition-colors hover:bg-navy-600"
+              className="inline-flex items-center rounded-full bg-gold px-6 py-3.5 text-[0.9375rem] font-semibold text-navy transition-colors hover:bg-gold-300"
             >
               {hero.primary.label}
             </Link>
             <Link
               to={{ pathname: '/', hash: hero.secondary.anchor }}
-              className="link text-[0.9375rem] font-medium text-navy"
+              className="inline-flex items-center rounded-full border border-[var(--rule-strong)] px-6 py-3.5 text-[0.9375rem] font-medium text-paper transition-colors hover:border-gold hover:text-gold-300"
             >
               {hero.secondary.label}
             </Link>
           </div>
         </div>
-        <HandoverFigure />
+
+        <PhotoFigure
+          photo={hero.photo}
+          sizes={SIZES.half}
+          loading="eager"
+          frameClassName="hero-photo aspect-[3/2] bg-navy-600"
+          captionClassName="text-mist"
+        />
+      </div>
+
+      <div className="relative border-t">
+        <dl className="container-page grid grid-cols-1 gap-y-6 py-8 sm:grid-cols-3 sm:gap-x-10">
+          {facts().map((f) => (
+            // The label is the term and comes first in the markup; the figure is
+            // drawn above it.
+            <div
+              key={f.label}
+              className="flex flex-row-reverse items-baseline justify-end gap-4 sm:flex-col-reverse sm:items-start sm:gap-2"
+            >
+              <dt className="text-[0.9375rem] text-mist">{f.label}</dt>
+              <dd className="w-[5.5rem] shrink-0 font-serif text-[2.5rem] leading-none text-gold sm:w-auto [font-variant-numeric:lining-nums]">
+                {f.value}
+              </dd>
+            </div>
+          ))}
+        </dl>
       </div>
     </section>
   )

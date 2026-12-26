@@ -29,8 +29,8 @@ export function PersonCard({ person }: { person: LeadershipProfile }) {
   const [primary, ...more] = person.formerRoles
 
   return (
-    <article className="flex flex-col border bg-paper">
-      <Portrait person={person} className="aspect-square w-full bg-bone object-cover object-top" />
+    <article className="flex flex-col overflow-hidden rounded-[1.25rem] border bg-paper">
+      <Portrait person={person} className="aspect-[4/5] w-full bg-bone object-cover object-top" />
       <div className="flex flex-1 flex-col p-6">
         <h4 className="text-h3 text-navy">{person.name}</h4>
         {person.currentRole && (
@@ -38,7 +38,7 @@ export function PersonCard({ person }: { person: LeadershipProfile }) {
         )}
         {primary && (
           <div className="mt-5 border-t pt-4">
-            <p className="font-sans text-[0.75rem] font-semibold tracking-[0.12em] text-slate uppercase">
+            <p className="label">
               Former IES leadership
             </p>
             <p className="mt-1.5 text-[0.9375rem] text-ink-soft">{formatService(primary)}</p>

@@ -14,7 +14,7 @@ function Group({ label, people }: { label: string; people: LeadershipProfile[] }
   if (people.length === 0) return null
   return (
     <div>
-      <h3 className="font-sans text-[0.75rem] font-semibold tracking-[0.12em] text-slate uppercase">{label}</h3>
+      <h3 className="label">{label}</h3>
       <div className="mt-6 grid gap-6 sm:grid-cols-2">
         {people.map((p) => (
           <PersonCard key={p.id} person={p} />
