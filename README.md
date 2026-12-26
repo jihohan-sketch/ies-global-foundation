@@ -84,6 +84,7 @@ src/
   components/home/        One file per home-page section, plus PersonCard
   components/layout/      Header, Footer, Layout, Intro (the opening)
   lib/flight.ts           The dove's flight path and timing
+  lib/dove.ts             Bends the dove artwork: wing beats, tail, head, turns
   lib/silk.ts             The cloth simulation and the lettering on it
 ```
 

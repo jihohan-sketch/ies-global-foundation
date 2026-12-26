@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import body from '@/assets/brand/dove-body.webp'
 import wingFar from '@/assets/brand/dove-wing-far.webp'
 import wingNear from '@/assets/brand/dove-wing-near.webp'
+import { DOVE_VIEW, DovePainter } from '@/lib/dove'
 import { CUES, Dove, flightPath, smooth, stageFor } from '@/lib/flight'
 import { Silk, type SilkPose } from '@/lib/silk'
 import { cx, prefersReducedMotion } from '@/lib/utils'
@@ -32,8 +33,6 @@ function Opening({ onDone }: { onDone: () => void }) {
   const sky = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const bird = useRef<HTMLDivElement>(null)
-  const near = useRef<HTMLImageElement>(null)
-  const far = useRef<HTMLImageElement>(null)
   const [leaving, setLeaving] = useState(false)
   const [plain, setPlain] = useState(false)
 
@@ -67,6 +66,11 @@ function Opening({ onDone }: { onDone: () => void }) {
     canvas.current?.replaceWith(c)
     canvas.current = c
 
+    const b = document.createElement('canvas')
+    const painter = DovePainter.create(b, { far: wingFar, body, near: wingNear })
+    // Without WebGL the still picture of the dove makes the same flight.
+    if (painter) bird.current?.replaceChildren(b)
+
     const silk = Silk.create(c)
     if (!silk) setPlain(true)
     let stage = stageFor(window.innerWidth, window.innerHeight)
@@ -75,6 +79,7 @@ function Opening({ onDone }: { onDone: () => void }) {
       stage = stageFor(window.innerWidth, window.innerHeight)
       path = flightPath(stage)
       silk?.resize(stage.w, stage.h, stage.silkW, stage.silkH)
+      painter?.resize(stage.dove * DOVE_VIEW * Math.min(2, window.devicePixelRatio || 1))
     }
     resize()
     window.addEventListener('resize', resize)
@@ -121,7 +126,7 @@ function Opening({ onDone }: { onDone: () => void }) {
       const q = path(t + STEP)
       dove.update(STEP, (q.x - p.x) / STEP, (q.y - p.y) / STEP, stage, t > CUES.catch)
       const f = dove.feet(p.size)
-      const held = { x: p.x + f.x, y: p.y + f.y }
+      const held = { x: p.x + f.x, y: p.y + f.y + dove.heave * p.size }
       if (t < CUES.catch) {
         // The silk drifts down, swaying, to exactly where the dove will be.
         catchAt ??= { x: 0.16 * stage.w, y: 0.44 * stage.h + 0.22 * p.size }
@@ -145,15 +150,12 @@ function Opening({ onDone }: { onDone: () => void }) {
       const p = path(t)
       const el = bird.current
       if (el) {
-        const lift = -Math.sin(dove.phase + 0.6) * dove.effort * p.size * 0.018
+        const k = p.size / stage.dove
+        const pose = painter ? `scale(${k})` : `scale(${k * dove.flip}, ${k}) rotate(${dove.lean}deg)`
         el.style.width = `${stage.dove}px`
-        el.style.transform = `translate3d(${p.x - stage.dove / 2}px, ${p.y - stage.dove / 2 + lift}px, 0) scale(${(p.size / stage.dove) * dove.flip}, ${p.size / stage.dove}) rotate(${dove.lean}deg)`
+        el.style.transform = `translate3d(${p.x - stage.dove / 2}px, ${p.y - stage.dove / 2 + dove.heave * p.size}px, 0) ${pose}`
       }
-      const w = dove.wing
-      // Never quite edge-on, where a flat wing would shrink to a line.
-      const fold = (y: number) => (Math.abs(y) < 0.2 ? (y < 0 ? -0.2 : 0.2) : y)
-      if (near.current) near.current.style.transform = `rotate(${-4 + 10 * w}deg) scaleY(${fold(0.3 + 0.7 * w)})`
-      if (far.current) far.current.style.transform = `rotate(${4 - 8 * w}deg) scaleY(${fold(0.32 + 0.68 * w)})`
+      painter?.draw(dove)
       silk?.draw(pose())
 
       // The curtain opens behind the free end of the silk as it leaves.
@@ -188,6 +190,7 @@ function Opening({ onDone }: { onDone: () => void }) {
       cancelAnimationFrame(raf)
       window.removeEventListener('resize', resize)
       silk?.dispose()
+      painter?.dispose()
     }
     // Runs once per showing; `plain` only changes on the first frame.
   }, [onDone, release]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -203,9 +206,9 @@ function Opening({ onDone }: { onDone: () => void }) {
         <canvas ref={canvas} className="opening-silk" />
         {plain && <p className="opening-plain font-serif">IES Global Foundation</p>}
         <div ref={bird} className="opening-dove">
-          <img ref={far} src={wingFar} alt="" className="dove-far" />
+          <img src={wingFar} alt="" />
           <img src={body} alt="" />
-          <img ref={near} src={wingNear} alt="" className="dove-near" />
+          <img src={wingNear} alt="" />
         </div>
       </div>
       <button type="button" onClick={skip} className="opening-skip">

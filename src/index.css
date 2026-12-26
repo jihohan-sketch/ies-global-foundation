@@ -523,12 +523,12 @@
     height: 100%;
   }
 }
-/* Each wing hinges at its shoulder. */
-.dove-near {
-  transform-origin: 45% 48%;
-}
-.dove-far {
-  transform-origin: 60% 50%;
+/* The dove is painted on a canvas twice its size, so its wings have room. */
+.opening-dove canvas {
+  position: absolute;
+  inset: -50%;
+  width: 200%;
+  height: 200%;
 }
 .opening-plain {
   position: absolute;

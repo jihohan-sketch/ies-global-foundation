@@ -11,7 +11,7 @@ import { clamp } from './motion'
  * All times are seconds. Change TEMPO to slow down or speed up the whole piece.
  */
 
-const TEMPO = 0.82
+const TEMPO = 0.7
 
 export const CUES = {
   silkFalls: 3.4 * TEMPO,
@@ -99,7 +99,13 @@ export function flightPath(s: Stage): (t: number) => Point {
         (u3 - u2) * span * slope(i + 1, a)
       )
     }
-    return { x: at(1) * s.w, y: at(2) * s.h, size: at(3) * s.dove }
+    // Air is never quite still, least of all while hovering.
+    const drift = s.dove * 0.035
+    return {
+      x: at(1) * s.w + Math.sin(t * 1.9) * drift,
+      y: at(2) * s.h + Math.sin(t * 2.7 + 1) * drift * 0.7,
+      size: at(3) * s.dove,
+    }
   }
 }
 
@@ -114,35 +120,78 @@ export class Dove {
   pitch = 0
   phase = 0
   effort = 1
+  /** Degrees the tail is raised or lowered, and how far it is fanned (0–1). */
+  tail = 0
+  fan = 0.2
+  private turning = 0
 
   update(dt: number, vx: number, vy: number, stage: Stage, carrying: boolean) {
     const speed = vx / stage.w
-    if (Math.abs(speed) > 0.05) {
-      const want = Math.sign(speed)
-      this.facing += clamp(want - this.facing, -1, 1) * Math.min(1, dt * 5)
-    }
+    const want = Math.abs(speed) > 0.05 ? Math.sign(speed) : Math.sign(this.facing) || 1
+    this.turning += ((want - this.facing) * 46 - this.turning * 12.5) * dt
+    this.facing = clamp(this.facing + this.turning * dt, -1, 1)
+
     const climb = Math.atan2(vy, Math.abs(vx) + stage.w * 0.12)
     this.pitch += (clamp(climb * 38, -26, 20) - this.pitch) * Math.min(1, dt * 4)
-    // It works its wings when climbing or carrying and glides when it can.
-    const want = clamp(0.55 - (vy / stage.h) * 1.9 + (carrying ? 0.35 : 0), 0.16, 1)
-    this.effort += (want - this.effort) * Math.min(1, dt * 2.6)
-    this.phase += dt * Math.PI * 2 * (0.95 + this.effort * 0.95)
+
+    // It works its wings when climbing, turning or carrying, and glides when
+    // it can. The beat quickens with the work.
+    const turn = Math.min(1, Math.abs(this.turning) * 0.35)
+    const work = clamp(0.5 - (vy / stage.h) * 1.7 + (carrying ? 0.3 : 0) + turn * 0.4, 0.1, 1)
+    this.effort += (work - this.effort) * Math.min(1, dt * 3.4)
+    this.phase += dt * Math.PI * 2 * (1.5 + this.effort * 1.35)
+
+    // The tail opens to brake, turn and hover, and closes at speed.
+    const slow = 1 - clamp(Math.hypot(vx, vy) / (stage.w * 0.3))
+    this.fan += (clamp(0.1 + slow * 0.65 + turn * 0.5) - this.fan) * Math.min(1, dt * 4)
+    this.tail += (this.pitch * 0.45 + slow * 9 - this.tail) * Math.min(1, dt * 5)
   }
 
-  /** Mirroring through edge-on, never quite to nothing. */
-  get flip() {
-    const f = Math.sin((this.facing * Math.PI) / 2)
-    return Math.abs(f) < 0.14 ? (f < 0 ? -0.14 : 0.14) : f
+  /** Where the beat is, with the downstroke a little quicker than the lift. */
+  private at(lag: number) {
+    const p = this.phase - lag
+    return p - 0.2 * Math.sin(p)
+  }
+
+  /**
+   * The wing at a point along its span (0 shoulder … 1 tip). The tip follows
+   * the shoulder, and on the way up the outer wing folds, as a bird's does.
+   */
+  beat(span: number, trailing: number) {
+    const p = this.at(span * 0.95 + trailing * 0.45)
+    const e = this.effort
+    const rising = Math.max(0, Math.cos(p)) * e
+    const glide = (1 - e) * (6 + 16 * span * span)
+    return {
+      angle: 13 + glide + Math.sin(p) * e * (40 + 16 * span) - rising * span * 24,
+      fold: 0.3 * rising,
+    }
+  }
+
+  /** Each downstroke lifts the body; between them it sinks. Fraction of size. */
+  get heave() {
+    return -Math.cos(this.at(0.35)) * this.effort * 0.026
+  }
+
+  /** Turn about the vertical: 0 facing right, π facing left. */
+  get yaw() {
+    return ((1 - this.facing) * Math.PI) / 2
+  }
+
+  /** The head stays level while the body pitches and works beneath it. */
+  get head() {
+    return clamp(-this.pitch * 0.45, -9, 9) - Math.sin(this.at(0.2)) * this.effort * 2.4
   }
 
   /** Degrees; 24 tips the upright dove of the mark into level flight. */
   get lean() {
-    return 24 + this.pitch
+    return 24 + this.pitch + Math.sin(this.at(0.2)) * this.effort * 2.4
   }
 
-  /** −1 wings down … 1 wings up, settling into a raised glide. */
-  get wing() {
-    return 0.62 * (1 - this.effort) + Math.sin(this.phase) * this.effort
+  /** Mirroring for the plain picture, used only where WebGL is missing. */
+  get flip() {
+    const f = Math.cos(this.yaw)
+    return Math.abs(f) < 0.14 ? (f < 0 ? -0.14 : 0.14) : f
   }
 
   /** Offset of the feet from the centre of the dove. */
@@ -150,6 +199,6 @@ export class Dove {
     const a = (this.lean * Math.PI) / 180
     const x = -0.1 * size
     const y = 0.25 * size
-    return { x: (x * Math.cos(a) - y * Math.sin(a)) * this.flip, y: x * Math.sin(a) + y * Math.cos(a) }
+    return { x: (x * Math.cos(a) - y * Math.sin(a)) * Math.cos(this.yaw), y: x * Math.sin(a) + y * Math.cos(a) }
   }
 }

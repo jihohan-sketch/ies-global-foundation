@@ -308,7 +308,7 @@ export class Silk {
       // Finer folds that fan out from the held corner and fade along the cloth.
       amp * 0.34 * (1 - s * 0.6) * Math.sin(Math.atan2(v + 0.06, s + 0.04) * 13 - t * 0.9) * Math.min(1, s * 5) +
       // Pleats of uneven depth, which draw out as the cloth is pulled open.
-      this.width * 0.02 * gathered * Math.sin(s * Math.PI * 12 + Math.sin(s * 7) * 1.6 + v * 1.4)
+      this.width * 0.012 * gathered * Math.sin(s * Math.PI * 12 + Math.sin(s * 7) * 1.6 + v * 1.4)
   }
 
   step(dt: number, pose: SilkPose) {
