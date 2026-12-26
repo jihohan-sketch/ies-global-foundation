@@ -65,14 +65,44 @@ Yura Shin. Yuchan Park and future officers go in the Executive Leadership Team
 
 - [ ] **Board of Directors** (Hyundoo Cho). Not shown. Decide whether it
       belongs on the page. The portrait is kept in `assets-archive/`.
-- [ ] **IES UK Society.** The previous site listed a UK branch
-      (iesunitedkingdom.lovable.app), and iesusa.space mentions the UK, but
-      ie-society.com doesn't, and the brief lists only Korea and the United
-      States. Add it to `branches` in `src/content/site.ts` once its national
-      branch and website are confirmed.
 - [ ] **Leadership and Succession Guide.** No term lengths, voting rules,
       eligibility standards, or link to the guide are published. Link it from
       the footer once it's adopted and an approved public version exists.
+
+## IES United Kingdom (shown since December 2026)
+
+- [x] **Jimin Lee**, shown as *President, IES United Kingdom*, with portrait.
+      Source: the branch's own site, iesunitedkingdom.lovable.app. Approval
+      to appear here confirmed by the team, December 2026.
+- [ ] **Founding years.** US and UK are shown as established 2026, from the
+      "Est. 2026" on each branch's crest.
+
+## Events and photographs
+
+- [ ] **Environmental Ethics Forum date.** Shown as *March 2026*: the previous
+      site said March 14, its films were published March 28.
+- [ ] **ROK–US Cherry Blossom Ball** has no recorded date and is listed undated.
+- [ ] **Children's center photographs.** Those in which young children can be
+      recognized are not used (files remain in `src/assets/activities/`). Add
+      them only with guardians' and the centers' agreement.
+- [ ] **United States and United Kingdom photographs.** None on file; both show
+      a placeholder in the gallery and on their branch pages.
+- [ ] **The Foundation's role.** The site says it connects the branches, gives
+      them tasks, helps them plan, and funds their work. No amounts or
+      application process are described. Confirm wording.
+
+## Membership
+
+- [x] **1,253 members** (home page, `site.members` in `src/content/site.ts`).
+      The total across all three countries, confirmed by the team in December
+      2026. Update it as membership changes.
+
+## Instagram
+
+- [ ] **@ies.us** is linked as the US branch's account. The team gave the name,
+      but it could not be opened to check. Open the link before publishing.
+- [ ] **@iesnational**, **@intethicsociety**, and **@ies.kr** are official,
+      per the team. The first two are shown as the Foundation's, in the footer.
 
 ## Site-level
 
@@ -80,9 +110,6 @@ Yura Shin. Yuchan Park and future officers go in the Executive Leadership Team
       ie-society.com, and the contact form's delivery inbox). Note that
       iesusa.space uses a different address in its footer. Confirm this is the
       right public contact for the Foundation.
-- [ ] **Social preview image** (`public/og-image.png`). It's kept as-is per the
-      brief, but its artwork still reads "Building Ethical Leaders" and "Korea ·
-      United States · United Kingdom". Approve a replacement when one exists.
 - [ ] **Policy pages.** These are the existing drafts, unchanged except for
       removing references to an application form this site no longer has. They
       still say "To be confirmed at launch" as the review date and haven't been

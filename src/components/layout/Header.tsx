@@ -119,7 +119,7 @@ function MobileMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
       id="mobile-menu"
       data-open={open}
       inert={!open}
-      className="mobile-menu fixed inset-0 z-50 flex flex-col bg-navy px-6 pt-24 pb-10 text-paper md:hidden"
+      className="mobile-menu fixed inset-0 z-50 flex flex-col overflow-y-auto bg-navy px-6 pt-24 pb-10 text-paper lg:hidden"
     >
       <nav aria-label="Menu">
         <ul className="space-y-1">
@@ -128,34 +128,40 @@ function MobileMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
               <Link
                 to={{ pathname: '/', hash: item.id }}
                 onClick={onClose}
-                className="flex items-baseline gap-4 py-2 font-serif text-[2.75rem] leading-tight"
+                className="block py-1.5 font-serif text-[clamp(1.75rem,5.4svh,2.5rem)] leading-tight"
               >
-                <span className="font-sans text-[0.875rem] text-gold tabular-nums">0{i + 1}</span>
                 {item.label}
               </Link>
             </li>
           ))}
           <li className="menu-item" style={{ '--i': sectionNav.length } as CSSProperties}>
             <TransitionLink
+              to="/gallery"
+              onClick={onClose}
+              className="block py-1.5 font-serif text-[clamp(1.75rem,5.4svh,2.5rem)] leading-tight"
+            >
+              Gallery
+            </TransitionLink>
+          </li>
+          <li className="menu-item" style={{ '--i': sectionNav.length + 1 } as CSSProperties}>
+            <TransitionLink
               to="/contact"
               onClick={onClose}
-              className="flex items-baseline gap-4 py-2 font-serif text-[2.75rem] leading-tight text-gold-300"
+              className="block py-1.5 font-serif text-[clamp(1.75rem,5.4svh,2.5rem)] leading-tight text-gold-300"
             >
-              <span className="font-sans text-[0.875rem] text-gold tabular-nums">0{sectionNav.length + 1}</span>
               Contact
             </TransitionLink>
           </li>
         </ul>
       </nav>
-      <div className="menu-item mt-auto border-t pt-6 text-[0.9375rem] text-mist" style={{ '--i': 6 } as CSSProperties}>
+      <div className="menu-item mt-6 border-t pt-6 text-[0.9375rem] text-mist" style={{ '--i': 7 } as CSSProperties}>
         <p>National branches</p>
-        <ul className="mt-2 flex gap-6">
+        <ul className="mt-2 flex flex-wrap gap-x-6 gap-y-2">
           {branches.map((b) => (
             <li key={b.id}>
-              <a href={b.href} target="_blank" rel="noopener noreferrer" className="link text-paper">
-                {b.name}
-                <span className="sr-only"> (opens in a new tab)</span>
-              </a>
+              <TransitionLink to={`/branches/${b.id}`} onClick={onClose} className="link text-paper">
+                {b.country}
+              </TransitionLink>
             </li>
           ))}
         </ul>
@@ -165,8 +171,8 @@ function MobileMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
 }
 
 /**
- * Sticky header. Desktop: section links with a sliding marker, and a contact
- * button. Phones: the mark and a menu button that opens a full-screen menu.
+ * Sticky header. Desktop: section links and the gallery with a sliding marker,
+ * and a contact button. Phones: the mark and a menu button that opens a full-screen menu.
  */
 export function Header() {
   const { pathname, hash } = useLocation()
@@ -178,7 +184,14 @@ export function Header() {
   const [open, setOpen] = useState(false)
   const close = useCallback(() => setOpen(false), [])
   useScrollChrome(header, bar)
-  const indicator = useIndicator(list, active)
+  const here = pathname.startsWith('/branches/')
+    ? 'branches'
+    : pathname.startsWith('/leadership/')
+      ? 'council'
+      : pathname === '/gallery'
+        ? 'gallery'
+        : active
+  const indicator = useIndicator(list, here)
 
   // Close the menu on any navigation.
   useEffect(() => {
@@ -198,17 +211,17 @@ export function Header() {
             <Logo variant="light" />
           </TransitionLink>
 
-          <div className="hidden items-center gap-4 md:flex">
+          <div className="hidden items-center gap-4 lg:flex">
             <nav aria-label="Sections">
               <ul ref={list} className="relative flex items-center text-[0.875rem] font-medium">
                 <span aria-hidden className="nav-indicator" style={indicator} />
                 {sectionNav.map((item) => {
-                  const current = active === item.id
+                  const current = here === item.id
                   return (
                     <li key={item.id} data-id={item.id} className="relative">
                       <Link
                         to={{ pathname: '/', hash: item.id }}
-                        aria-current={current ? 'location' : undefined}
+                        aria-current={current ? (onHome ? 'location' : 'true') : undefined}
                         className={cx(
                           'nav-link inline-block rounded-full px-3.5 py-1.5 transition-colors duration-300',
                           current ? 'text-gold-300' : 'text-mist hover:text-paper',
@@ -221,6 +234,20 @@ export function Header() {
                     </li>
                   )
                 })}
+                <li data-id="gallery" className="relative">
+                  <TransitionLink
+                    to="/gallery"
+                    aria-current={pathname === '/gallery' ? 'page' : undefined}
+                    className={cx(
+                      'nav-link inline-block rounded-full px-3.5 py-1.5 transition-colors duration-300',
+                      pathname === '/gallery' ? 'text-gold-300' : 'text-mist hover:text-paper',
+                    )}
+                  >
+                    <span className="nav-roll" data-text="Gallery">
+                      Gallery
+                    </span>
+                  </TransitionLink>
+                </li>
               </ul>
             </nav>
             <Magnetic>
@@ -241,7 +268,7 @@ export function Header() {
             aria-expanded={open}
             aria-controls="mobile-menu"
             onClick={() => setOpen((v) => !v)}
-            className="menu-button relative z-[56] flex h-11 items-center gap-3 rounded-full border border-[var(--rule-strong)] pr-4 pl-3 text-[0.875rem] font-medium md:hidden"
+            className="menu-button relative z-[56] flex h-11 items-center gap-3 rounded-full border border-[var(--rule-strong)] pr-4 pl-3 text-[0.875rem] font-medium lg:hidden"
             data-open={open}
           >
             <span aria-hidden className="menu-lines">

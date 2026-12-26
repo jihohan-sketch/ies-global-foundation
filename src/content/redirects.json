@@ -1,18 +1,20 @@
 {
-  "//": "Retired routes from the previous site and the home-page section each now points to. Used by both App.tsx and vercel.json — keep them in step.",
+  "//": "Retired routes from the previous site and where each now points. Used by both App.tsx and vercel.json — keep them in step.",
   "routes": [
-    { "from": "/about", "to": "purpose" },
-    { "from": "/leadership", "to": "council" },
-    { "from": "/governance", "to": "continuity" },
-    { "from": "/global-network", "to": "branches" },
-    { "from": "/global-network/:slug", "to": "branches" },
-    { "from": "/our-work", "to": "branches" },
-    { "from": "/impact", "to": "branches" },
-    { "from": "/gallery", "to": "branches" },
-    { "from": "/partners", "to": "branches" },
-    { "from": "/news", "to": "branches" },
-    { "from": "/news/:slug", "to": "branches" },
-    { "from": "/join", "to": "branches" },
-    { "from": "/start-a-chapter", "to": "branches" }
+    { "from": "/about", "to": "/#purpose" },
+    { "from": "/leadership", "to": "/#council" },
+    { "from": "/governance", "to": "/#how-we-work" },
+    { "from": "/global-network", "to": "/#branches" },
+    { "from": "/global-network/korea", "to": "/branches/korea" },
+    { "from": "/global-network/united-states", "to": "/branches/united-states" },
+    { "from": "/global-network/united-kingdom", "to": "/branches/united-kingdom" },
+    { "from": "/branches", "to": "/#branches" },
+    { "from": "/our-work", "to": "/#work" },
+    { "from": "/impact", "to": "/#work" },
+    { "from": "/partners", "to": "/#work" },
+    { "from": "/news", "to": "/gallery" },
+    { "from": "/news/:slug", "to": "/gallery" },
+    { "from": "/join", "to": "/#branches" },
+    { "from": "/start-a-chapter", "to": "/#branches" }
   ]
 }

@@ -52,6 +52,12 @@ const fallbacks = import.meta.glob<string>('../assets/{leadership,activities}/**
   import: 'default',
 })
 
+/** Width and height (of the smallest rung), so layouts can reserve the right shape. */
+const metas = import.meta.glob<{ width: number; height: number }>(
+  '../assets/activities/**/*.{jpg,jpeg,png}',
+  { eager: true, query: '?w=480&format=webp&as=meta:width;height', import: 'default' },
+)
+
 /**
  * Glob keys arrive relative to this file (`../assets/activities/x/y.jpg`).
  * Re-key them to the path the content files already use (`/activities/x/y.jpg`)
@@ -66,6 +72,12 @@ const byFallback = new Map<string, string>()
 
 for (const [key, value] of Object.entries(srcsets)) bySrcset.set(publicStyleKey(key), value)
 for (const [key, value] of Object.entries(fallbacks)) byFallback.set(publicStyleKey(key), value)
+
+const byRatio = new Map<string, number>()
+for (const [key, m] of Object.entries(metas)) byRatio.set(publicStyleKey(key), m.width / m.height)
+
+/** Width divided by height of an activity photograph. */
+export const ratio = (path: string) => byRatio.get(path) ?? 4 / 3
 
 export interface ResponsiveImage {
   src: string

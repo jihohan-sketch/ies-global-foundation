@@ -45,7 +45,7 @@
     },
     {
       "source": "/governance",
-      "destination": "/#continuity",
+      "destination": "/#how-we-work",
       "permanent": false
     },
     {
@@ -54,38 +54,48 @@
       "permanent": false
     },
     {
-      "source": "/global-network/:slug",
+      "source": "/global-network/korea",
+      "destination": "/branches/korea",
+      "permanent": false
+    },
+    {
+      "source": "/global-network/united-states",
+      "destination": "/branches/united-states",
+      "permanent": false
+    },
+    {
+      "source": "/global-network/united-kingdom",
+      "destination": "/branches/united-kingdom",
+      "permanent": false
+    },
+    {
+      "source": "/branches",
       "destination": "/#branches",
       "permanent": false
     },
     {
       "source": "/our-work",
-      "destination": "/#branches",
+      "destination": "/#work",
       "permanent": false
     },
     {
       "source": "/impact",
-      "destination": "/#branches",
-      "permanent": false
-    },
-    {
-      "source": "/gallery",
-      "destination": "/#branches",
+      "destination": "/#work",
       "permanent": false
     },
     {
       "source": "/partners",
-      "destination": "/#branches",
+      "destination": "/#work",
       "permanent": false
     },
     {
       "source": "/news",
-      "destination": "/#branches",
+      "destination": "/gallery",
       "permanent": false
     },
     {
       "source": "/news/:slug",
-      "destination": "/#branches",
+      "destination": "/gallery",
       "permanent": false
     },
     {

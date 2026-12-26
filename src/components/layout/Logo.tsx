@@ -13,7 +13,7 @@ export function Logo({
   const ink = variant === 'light' ? 'text-paper' : 'text-navy'
   return (
     <span className={cx('flex items-center gap-3', className)}>
-      <LogoMark className={cx('h-9 w-9', ink)} />
+      <LogoMark className="h-9 w-9" />
       <span className={cx('font-serif text-[1.1875rem] leading-none whitespace-nowrap', ink)}>
         IES Global Foundation
       </span>

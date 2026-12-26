@@ -1,124 +1,70 @@
-import { useId, useState, type CSSProperties } from 'react'
-import { formatService, type LeadershipProfile } from '@/content/leadership'
-import { SIZES, image } from '@/lib/images'
-import { initials } from '@/lib/utils'
+import type { CSSProperties } from 'react'
+import { TransitionLink } from '@/components/motion/TransitionLink'
+import { Picture } from '@/components/ui/Picture'
+import type { LeadershipProfile } from '@/content/leadership'
+import { SIZES } from '@/lib/images'
+import { cx, initials } from '@/lib/utils'
 
-function Portrait({ person, className }: { person: LeadershipProfile; className: string }) {
-  if (!person.photo) return null
-  const img = image(person.photo)
+/** Every portrait on the site: the same shape, crop, and ground. */
+export function Portrait({
+  person,
+  className,
+  sizes = SIZES.portrait,
+  eager,
+}: {
+  person: LeadershipProfile
+  className?: string
+  sizes?: string
+  eager?: boolean
+}) {
   return (
-    <img
-      src={img.src}
-      srcSet={img.srcSet}
-      sizes={SIZES.portrait}
-      alt={`Portrait of ${person.name}`}
-      loading="lazy"
-      decoding="async"
-      draggable={false}
-      className={className}
-    />
+    <span className={cx('portrait', className)}>
+      {person.photo ? (
+        <Picture src={person.photo} alt={`Portrait of ${person.name}`} sizes={sizes} eager={eager} />
+      ) : (
+        <span aria-hidden className="font-serif text-[3rem] text-navy">
+          {initials(person.name)}
+        </span>
+      )}
+    </span>
   )
+}
+
+/** "Director of Technology, IES Global Foundation" → title and organization. */
+export function splitRole(role: string): [string, string | undefined] {
+  const i = role.lastIndexOf(', IES')
+  return i < 0 ? [role, undefined] : [role.slice(0, i), role.slice(i + 2)]
 }
 
 /**
- * A Council or founding profile, in the brief's order: name, current role,
- * former IES leadership, current contribution. Anything not confirmed is
- * simply absent. Further service records open in place, the panel growing to
- * its height rather than snapping.
- *
- * The portrait sits a little desaturated and comes to full colour on hover
- * or focus (on touch screens it is always in full colour).
+ * A leader, as one large link to their profile: portrait, name and position
+ * are all inside it, so anywhere on the card can be clicked.
  */
-export function PersonCard({ person, index = 0 }: { person: LeadershipProfile; index?: number }) {
-  const [open, setOpen] = useState(false)
-  const panelId = useId()
-  const [primary, ...more] = person.formerRoles
-
+export function PersonCard({
+  person,
+  index = 0,
+  compact = false,
+}: {
+  person: LeadershipProfile
+  index?: number
+  compact?: boolean
+}) {
+  const [title, organization] = person.currentRole
+    ? splitRole(person.currentRole)
+    : [person.formerRoles[0]?.role, person.formerRoles[0]?.organization]
   return (
-    <article
-      data-reveal="up"
-      style={{ '--d': `${index * 90}ms` } as CSSProperties}
-      className="person-card group flex h-full flex-col overflow-hidden rounded-[1.5rem] border bg-paper"
-    >
-      <div className="relative aspect-[4/5] overflow-hidden bg-bone">
-        {person.photo ? (
-          <Portrait person={person} className="person-photo h-full w-full object-cover object-top" />
-        ) : (
-          <span
-            aria-hidden
-            className="flex h-full w-full items-center justify-center font-serif text-[4rem] text-gold-800"
-          >
-            {initials(person.name)}
+    <li data-reveal="up" style={{ '--d': `${index * 80}ms` } as CSSProperties}>
+      <TransitionLink to={`/leadership/${person.id}`} className={cx('person', compact && 'person-compact')}>
+        <Portrait person={person} sizes={compact ? '8rem' : undefined} />
+        <span className="person-text">
+          <span className="person-name">{person.name}</span>
+          {title && <span className="person-title">{title}</span>}
+          {organization && <span className="person-org">{organization}</span>}
+          <span className="person-more">
+            View profile <span aria-hidden>→</span>
           </span>
-        )}
-        <span aria-hidden className="person-shade" />
-      </div>
-      <div className="flex flex-1 flex-col p-6">
-        <h4 className="text-h3 text-navy">{person.name}</h4>
-        {person.currentRole && (
-          <p className="mt-1.5 text-[0.9375rem] font-medium text-ink-soft">{person.currentRole}</p>
-        )}
-        {primary && (
-          <div className="mt-5 border-t pt-4">
-            <p className="label">Former IES leadership</p>
-            <p className="mt-1.5 text-[0.9375rem] text-ink-soft">{formatService(primary)}</p>
-          </div>
-        )}
-        {person.contribution && (
-          <p className="mt-4 text-[0.9375rem] text-ink-soft">{person.contribution}</p>
-        )}
-        {more.length > 0 && (
-          <div className="mt-auto pt-5">
-            <button
-              type="button"
-              aria-expanded={open}
-              aria-controls={panelId}
-              onClick={() => setOpen((v) => !v)}
-              className="inline-flex items-center gap-2.5 rounded-full text-[0.875rem] font-medium text-gold-800"
-            >
-              <span
-                aria-hidden
-                className="flex h-6 w-6 items-center justify-center rounded-full border border-gold-600 transition-transform duration-500"
-                style={{ transform: open ? 'rotate(135deg)' : 'none' }}
-              >
-                +
-              </span>
-              {open ? 'Less service history' : 'More service history'}
-            </button>
-            <div id={panelId} className="disclosure" data-open={open}>
-              <div>
-                <ul className="space-y-1.5 pt-3 text-[0.9375rem] text-ink-soft" inert={!open}>
-                  {more.map((s) => (
-                    <li key={s.role}>{formatService(s)}</li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
-    </article>
-  )
-}
-
-/** Compact row entry for a current branch president. */
-export function RepresentativeItem({ person, index = 0 }: { person: LeadershipProfile; index?: number }) {
-  return (
-    <li
-      data-reveal="up"
-      style={{ '--d': `${index * 80}ms` } as CSSProperties}
-      className="group flex items-center gap-4"
-    >
-      <span className="block h-16 w-16 shrink-0 overflow-hidden rounded-full bg-paper ring-1 ring-[var(--rule)] transition-[box-shadow] duration-300 group-hover:ring-2 group-hover:ring-gold-600">
-        <Portrait
-          person={person}
-          className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
-        />
-      </span>
-      <div>
-        <p className="font-medium text-navy">{person.name}</p>
-        {person.currentRole && <p className="text-[0.875rem] leading-snug text-slate">{person.currentRole}</p>}
-      </div>
+        </span>
+      </TransitionLink>
     </li>
   )
 }

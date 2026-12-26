@@ -1,10 +1,11 @@
-import { Hero } from '@/components/home/Hero'
-import { Purpose } from '@/components/home/Purpose'
 import { Branches } from '@/components/home/Branches'
 import { Council } from '@/components/home/Council'
-import { Continuity } from '@/components/home/Continuity'
-import { Reel } from '@/components/home/Reel'
+import { Hero } from '@/components/home/Hero'
+import { HowWeWork } from '@/components/home/HowWeWork'
 import { Marquee } from '@/components/home/Marquee'
+import { Purpose } from '@/components/home/Purpose'
+import { Timeline } from '@/components/home/Timeline'
+import { Work } from '@/components/home/Work'
 import { site } from '@/content/site'
 import { useSeo } from '@/lib/seo'
 
@@ -15,10 +16,11 @@ export default function Home() {
       <Hero />
       <Purpose />
       <Branches />
+      <Work />
       <Marquee />
-      <Reel />
+      <Timeline />
       <Council />
-      <Continuity />
+      <HowWeWork />
     </>
   )
 }

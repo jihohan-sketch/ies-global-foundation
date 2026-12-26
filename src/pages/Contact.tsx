@@ -8,7 +8,7 @@ export default function Contact() {
   useSeo({
     title: 'Contact',
     description:
-      'Contact IES Global Foundation about the Foundation or the IES Leadership Council. For programs, events, chapters, or membership, contact IES Korea or IES United States.',
+      'Contact IES Global Foundation about the Foundation, its Leadership Council, or support for a branch. For programs, events, chapters, or membership, contact IES Korea, IES United States, or IES United Kingdom.',
     path: '/contact',
   })
   const [params] = useSearchParams()

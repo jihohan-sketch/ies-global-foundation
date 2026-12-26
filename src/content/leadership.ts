@@ -36,7 +36,7 @@ export type LeadershipCategory =
   /** Current student leaders of a national branch. */
   | 'branch-representative'
 
-export type BranchAffiliation = 'korea' | 'united-states' | 'foundation'
+export type BranchAffiliation = 'korea' | 'united-states' | 'united-kingdom' | 'foundation'
 
 export interface ServiceRecord {
   /** The role exactly as held, e.g. "Co-President". */
@@ -139,6 +139,19 @@ export const leadership: LeadershipProfile[] = [
     order: 3,
     approved: true,
   },
+  {
+    // Name, title, and portrait as published on iesunitedkingdom.lovable.app.
+    id: 'jimin-lee',
+    name: 'Jimin Lee',
+    photo: '/leadership/jimin-lee.jpg',
+    currentRole: 'President, IES United Kingdom',
+    formerRoles: [],
+    branch: 'united-kingdom',
+    category: 'branch-representative',
+    membershipStatus: 'confirmed',
+    order: 4,
+    approved: true,
+  },
 
   {
     id: 'sean-han',
@@ -194,6 +207,15 @@ export const councilAlumni = published('council-alumni')
 export const foundingLeaders = published('founding')
 export const executiveTeam = published('executive')
 export const branchRepresentatives = published('branch-representative')
+
+/** Everyone with a profile page, in the order the pages step through. */
+export const profiles = [
+  ...councilMembers,
+  ...foundingLeaders,
+  ...councilAlumni,
+  ...executiveTeam,
+  ...branchRepresentatives,
+]
 
 /**
  * The Council roster is formally confirmed once it has at least one approved,

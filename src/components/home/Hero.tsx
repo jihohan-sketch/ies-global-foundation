@@ -3,28 +3,24 @@ import { Link } from 'react-router-dom'
 import { Ambient } from '@/components/motion/Ambient'
 import { Magnetic } from '@/components/motion/Magnetic'
 import { Odometer } from '@/components/motion/Odometer'
+import { TransitionLink } from '@/components/motion/TransitionLink'
 import { SplitWords } from '@/components/motion/SplitWords'
+import { events, eventsByTheme } from '@/content/events'
 import { hero } from '@/content/home'
-import { councilMembers } from '@/content/leadership'
-import { branches } from '@/content/site'
+import { branches, site } from '@/content/site'
 import { SIZES, image } from '@/lib/images'
 import { useFinePointer, useMotionOK, useScrollProgress } from '@/lib/motion'
 
 /**
- * Facts the site can stand behind, each derived from data rather than typed
- * in: the founding year is in the structured data, the rest are counts of
- * published records. A count of zero is left out.
+ * Membership is set in site.ts; the rest are counted from the site's own
+ * content. Each one leads to what it describes.
  */
-function facts() {
-  const list = [
-    { value: '2023', label: 'Founded in Seoul' },
-    { value: String(branches.length), label: 'National branches, each led by students' },
-  ]
-  if (councilMembers.length > 0) {
-    list.push({ value: String(councilMembers.length), label: 'Members of the Leadership Council' })
-  }
-  return list
-}
+const facts = [
+  { value: site.members.toLocaleString('en-US'), label: 'Members', to: '/#purpose' },
+  { value: String(branches.length), label: 'National branches', to: '/#branches' },
+  { value: String(eventsByTheme('forum').length), label: 'Ethics Forums held', to: '/#work' },
+  { value: String(events.length), label: 'Activities on record', to: '/gallery' },
+]
 
 export function Hero() {
   const section = useRef<HTMLElement>(null)
@@ -106,7 +102,7 @@ export function Hero() {
           stroke="var(--color-gold)"
           strokeWidth="2"
         />
-        <circle cx="400" cy="400" r="300" fill="none" stroke="var(--color-mist)" strokeWidth="1" />
+        <circle cx="400" cy="400" r="300" fill="none" stroke="var(--color-mist)" strokeWidth="8" />
       </svg>
 
       <div className="container-page relative grid min-h-[calc(100svh-4.5rem)] items-center gap-12 pt-14 pb-12 md:pt-16 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
@@ -121,7 +117,7 @@ export function Hero() {
               by="chars"
               delay={120}
               step={28}
-              className="text-display mt-5 max-w-[13ch] text-paper"
+              className="text-display mt-5 max-w-[16ch] text-[clamp(2.75rem,6.4vw,5.25rem)] text-paper"
             />
           </div>
           <p className="hero-line hero-line-late text-lead mt-7 max-w-[34rem] text-mist">{hero.body}</p>
@@ -162,21 +158,20 @@ export function Hero() {
 
       <div className="relative border-t">
         <div className="container-page flex flex-wrap items-end justify-between gap-y-6 py-8">
-          <dl className="grid w-full grid-cols-1 gap-y-5 sm:w-auto sm:grid-cols-3 sm:gap-x-14">
-            {facts().map((f) => (
-              // The label is the term and comes first in the markup; the
-              // figure is drawn above it.
-              <div
-                key={f.label}
-                className="flex flex-row-reverse items-baseline justify-end gap-4 sm:flex-col-reverse sm:items-start sm:gap-2"
-              >
-                <dt className="max-w-[14rem] text-[0.9375rem] text-mist">{f.label}</dt>
-                <dd className="w-[5.5rem] shrink-0 font-serif text-[2.75rem] leading-none text-gold sm:w-auto">
-                  <Odometer value={f.value} />
-                </dd>
-              </div>
+          <ul className="grid w-full grid-cols-2 gap-x-6 gap-y-6 lg:w-auto lg:grid-cols-4 lg:gap-x-6">
+            {facts.map((f) => (
+              <li key={f.label}>
+                <TransitionLink to={f.to} className="stat">
+                  <span className="block font-serif text-[2.75rem] leading-none text-gold">
+                    <Odometer value={f.value} />
+                  </span>
+                  <span className="mt-2 block text-[0.9375rem] text-mist">
+                    {f.label} <span aria-hidden className="stat-go">→</span>
+                  </span>
+                </TransitionLink>
+              </li>
             ))}
-          </dl>
+          </ul>
           <Link
             to={{ pathname: '/', hash: 'purpose' }}
             className="scroll-cue hidden items-center gap-3 text-[0.8125rem] text-mist lg:flex"

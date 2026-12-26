@@ -7,6 +7,9 @@ import retired from '@/content/redirects.json'
 import Home from '@/pages/Home'
 
 const Contact = lazy(() => import('@/pages/Contact'))
+const Gallery = lazy(() => import('@/pages/Gallery'))
+const Branch = lazy(() => import('@/pages/Branch'))
+const Profile = lazy(() => import('@/pages/Profile'))
 const NotFound = lazy(() => import('@/pages/NotFound'))
 
 const split = (element: ReactNode) => <Suspense fallback={null}>{element}</Suspense>
@@ -16,6 +19,9 @@ export default function App() {
     <Routes>
       <Route element={<Layout />}>
         <Route index element={<Home />} />
+        <Route path="gallery" element={split(<Gallery />)} />
+        <Route path="branches/:id" element={split(<Branch />)} />
+        <Route path="leadership/:id" element={split(<Profile />)} />
         <Route path="contact" element={split(<Contact />)} />
         <Route path="privacy" element={<LegalPage document={privacyPolicy} />} />
         <Route path="terms" element={<LegalPage document={termsOfUse} />} />
@@ -27,7 +33,7 @@ export default function App() {
           <Route
             key={r.from}
             path={r.from.slice(1)}
-            element={<Navigate replace to={{ pathname: '/', hash: r.to }} />}
+            element={<Navigate replace to={r.to} />}
           />
         ))}
 

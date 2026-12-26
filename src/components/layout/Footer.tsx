@@ -1,8 +1,9 @@
 import { useRef } from 'react'
 import { ReactiveWord } from '@/components/motion/ReactiveWord'
 import { TransitionLink } from '@/components/motion/TransitionLink'
-import { branches, legalNav, site } from '@/content/site'
+import { branches, instagramUrl, legalNav, site } from '@/content/site'
 import { useMotionOK, useScrollProgress } from '@/lib/motion'
+import { replayOpening } from './Intro'
 import { Logo } from './Logo'
 
 /**
@@ -34,8 +35,7 @@ export function Footer() {
         <div>
           <Logo variant="light" />
           <p className="mt-6 max-w-[22rem] text-[0.9375rem]">
-            Connecting the national branches of IES, and the people who led them, to the students
-            who lead next.
+            Connecting the IES branches in Korea, the United States, and the United Kingdom.
           </p>
         </div>
 
@@ -52,6 +52,19 @@ export function Footer() {
                 Contact form
               </TransitionLink>
             </li>
+            <li>
+              <TransitionLink to="/gallery" className="link">
+                Gallery
+              </TransitionLink>
+            </li>
+            {site.instagram.map((handle) => (
+              <li key={handle}>
+                <a href={instagramUrl(handle)} target="_blank" rel="noopener noreferrer" className="link">
+                  Instagram @{handle}
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </a>
+              </li>
+            ))}
           </ul>
         </div>
 
@@ -60,10 +73,9 @@ export function Footer() {
           <ul className="mt-4 space-y-2 text-[0.9375rem]">
             {branches.map((b) => (
               <li key={b.id}>
-                <a href={b.href} target="_blank" rel="noopener noreferrer" className="link">
+                <TransitionLink to={`/branches/${b.id}`} className="link">
                   {b.name}
-                  <span className="sr-only"> (opens in a new tab)</span>
-                </a>
+                </TransitionLink>
               </li>
             ))}
           </ul>
@@ -95,9 +107,16 @@ export function Footer() {
       <div className="relative border-t bg-navy-700">
         <div className="container-page flex flex-wrap items-center justify-between gap-4 py-6 text-[0.8125rem]">
           <p>{site.copyright}</p>
-          <a href="#main" className="link">
-            Back to top
-          </a>
+          <div className="flex gap-6">
+            {motion && (
+              <button type="button" onClick={replayOpening} className="link">
+                Replay the opening
+              </button>
+            )}
+            <a href="#main" className="link">
+              Back to top
+            </a>
+          </div>
         </div>
       </div>
     </footer>

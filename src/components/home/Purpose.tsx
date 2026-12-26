@@ -30,7 +30,7 @@ function ScrubbedStatement({ text }: { text: string }) {
 
   const parts = text.split(' ')
   return (
-    <div ref={wrap} className={motion ? 'relative h-[220vh]' : 'relative py-24'}>
+    <div ref={wrap} className={motion ? 'relative h-[170vh]' : 'relative py-24'}>
       <div className={motion ? 'sticky top-0 flex h-svh items-center' : ''}>
         <p className="container-page font-serif text-[clamp(2rem,4.6vw,4.25rem)] leading-[1.08] tracking-[-0.015em] text-navy">
           <span className="sr-only">{text}</span>
@@ -110,7 +110,7 @@ function LayeredPhotos() {
           className="parallax relative mt-4 md:col-span-4 md:col-start-9 md:-mt-[52%]"
         >
           <div
-            className="photo-hover aspect-[15/16] overflow-hidden rounded-[1.25rem] bg-bone shadow-[0_30px_60px_-30px_rgb(5_11_22/0.55)] ring-8 ring-paper"
+            className="photo-hover aspect-[15/16] overflow-hidden rounded-[1.25rem] bg-bone shadow-[0_30px_60px_-30px_rgb(14_36_78/0.55)] ring-8 ring-paper"
           >
             <img
               src={b.src}
@@ -124,7 +124,9 @@ function LayeredPhotos() {
           </div>
         </div>
       </div>
-      <figcaption className="mt-4 text-[0.8125rem] text-slate">{wide.caption}</figcaption>
+      <figcaption className="mt-4 text-[0.8125rem] text-slate">
+        {wide.caption}. {tall.caption}.
+      </figcaption>
     </figure>
   )
 }

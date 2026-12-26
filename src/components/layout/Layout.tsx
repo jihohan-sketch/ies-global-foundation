@@ -1,9 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { Header } from './Header'
 import { Footer } from './Footer'
-import { LogoMark } from './LogoMark'
-import { Cursor } from '@/components/motion/Cursor'
+import { Intro } from './Intro'
 import { prefersReducedMotion } from '@/lib/utils'
 import { useRevealAll } from '@/lib/motion'
 
@@ -23,13 +22,20 @@ function ScrollManager() {
     lastPath.current = pathname
 
     if (hash) {
-      const target = document.getElementById(decodeURIComponent(hash.slice(1)))
-      if (target) {
-        const smooth = samePage && !prefersReducedMotion()
-        target.scrollIntoView({ behavior: smooth ? 'smooth' : ('instant' as ScrollBehavior) })
-        if (samePage) target.focus({ preventScroll: true })
-        return
+      const id = decodeURIComponent(hash.slice(1))
+      const smooth = samePage && !prefersReducedMotion()
+      let tries = 0
+      let raf = 0
+      // The page may still be loading, so look for the target for a moment.
+      const go = () => {
+        const target = document.getElementById(id)
+        if (target) {
+          target.scrollIntoView({ behavior: smooth ? 'smooth' : ('instant' as ScrollBehavior) })
+          target.focus({ preventScroll: true })
+        } else if (tries++ < 120) raf = requestAnimationFrame(go)
       }
+      go()
+      return () => cancelAnimationFrame(raf)
     }
     if (!samePage) window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior })
     // `key` changes on every navigation, so re-clicking the same anchor
@@ -37,51 +43,6 @@ function ScrollManager() {
   }, [pathname, hash, key])
 
   return null
-}
-
-const INTRO_KEY = 'ies-intro-seen'
-
-/**
- * A short curtain on the first visit of a session: the IES mark draws, then
- * the navy panel lifts to uncover the page. The page renders underneath from
- * the start, so this never delays content; it is skipped on return visits
- * within the session and under reduced motion.
- */
-function Intro() {
-  const [show, setShow] = useState(() => {
-    if (typeof window === 'undefined' || prefersReducedMotion()) return false
-    let first = false
-    try {
-      first = !sessionStorage.getItem(INTRO_KEY)
-    } catch {
-      first = false
-    }
-    // Set before the first paint, so the hero's entrance waits for the
-    // curtain. It stays set: removing it later would not replay anything.
-    if (first) document.documentElement.classList.add('has-intro')
-    return first
-  })
-
-  useEffect(() => {
-    if (!show) return
-    try {
-      sessionStorage.setItem(INTRO_KEY, '1')
-    } catch {
-      /* private mode: show it every time, harmlessly */
-    }
-    const t = window.setTimeout(() => setShow(false), 1700)
-    return () => window.clearTimeout(t)
-  }, [show])
-
-  if (!show) return null
-  return (
-    <div aria-hidden className="intro">
-      <div className="intro-inner">
-        <LogoMark className="intro-mark h-16 w-16 text-paper" />
-        <span className="intro-word font-serif text-[1.375rem] text-paper">IES Global Foundation</span>
-      </div>
-    </div>
-  )
 }
 
 export function Layout() {
@@ -106,7 +67,6 @@ export function Layout() {
         Skip to content
       </a>
       <Intro />
-      <Cursor />
       {/* Film grain over everything, for the warmth of printed paper. */}
       <div aria-hidden className="grain" />
       <ScrollManager />
@@ -116,7 +76,7 @@ export function Layout() {
         id="main"
         ref={main}
         tabIndex={-1}
-        className="relative z-10 flex-1 bg-paper shadow-[0_40px_60px_-30px_rgb(0_0_0/0.45)] focus:outline-none"
+        className="relative z-10 flex-1 bg-paper shadow-[0_40px_60px_-30px_rgb(14_36_78/0.45)] focus:outline-none"
       >
         <Outlet />
       </main>

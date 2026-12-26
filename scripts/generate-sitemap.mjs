@@ -15,6 +15,10 @@ const ORIGIN = resolveOrigin()
 /** Static routes, with their relative crawl priority. */
 const staticRoutes = [
   ['/', '1.0', 'monthly'],
+  ['/gallery', '0.8', 'monthly'],
+  ['/branches/korea', '0.8', 'monthly'],
+  ['/branches/united-states', '0.8', 'monthly'],
+  ['/branches/united-kingdom', '0.8', 'monthly'],
   ['/contact', '0.5', 'yearly'],
   ['/privacy', '0.3', 'yearly'],
   ['/terms', '0.3', 'yearly'],

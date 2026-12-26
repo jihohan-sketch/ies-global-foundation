@@ -112,7 +112,6 @@ export function DragRail({
         ref={track}
         tabIndex={0}
         aria-label={label}
-        data-cursor={fine ? 'Drag' : undefined}
         className={cx('rail', itemClassName)}
       >
         {children}

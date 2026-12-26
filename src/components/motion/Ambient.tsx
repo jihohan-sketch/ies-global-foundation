@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { useMotionOK } from '@/lib/motion'
 
 /**
- * Slow gold motes drifting upward behind the hero, like dust in a lit room.
+ * Slow white, light-blue and gold motes drifting upward behind the hero, like dust in a lit room.
  * They part around the pointer and drift back. Each mote twinkles on its own
  * phase, so the field never reads as a loop.
  *
@@ -39,6 +39,8 @@ export function Ambient({ className }: { className?: string }) {
       r: 0.6 + Math.random() * 1.8,
       vy: 0.08 + Math.random() * 0.22,
       vx: (Math.random() - 0.5) * 0.08,
+      // Mostly feather white and light blue, with a little gold.
+      rgb: ['255, 255, 255', '185, 205, 236', '240, 220, 174'][Math.floor(Math.random() * 3)],
       phase: Math.random() * Math.PI * 2,
       ox: 0,
       oy: 0,
@@ -85,7 +87,7 @@ export function Ambient({ className }: { className?: string }) {
         const a = 0.25 + 0.45 * (0.5 + 0.5 * Math.sin(t * 1.3 + m.phase))
         ctx.beginPath()
         ctx.arc(m.x + m.ox, m.y + m.oy, m.r, 0, Math.PI * 2)
-        ctx.fillStyle = `rgba(220, 197, 154, ${a})`
+        ctx.fillStyle = `rgba(${m.rgb}, ${a})`
         ctx.fill()
       }
       raf = requestAnimationFrame(draw)

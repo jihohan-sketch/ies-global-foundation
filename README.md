@@ -1,12 +1,8 @@
 # IES Global Foundation — Website
 
-A single-page introduction to IES Global Foundation: why it exists, how it
-relates to IES Korea and IES United States, the IES Leadership Council, and how
-leadership continues from one generation of students to the next.
-
-Program catalogs, events, chapters, membership, and impact live on the branch
-sites ([ie-society.com](https://ie-society.com/), [iesusa.space](https://iesusa.space/)).
-This site links to them and does not repeat them.
+The website of IES Global Foundation, which connects the IES branches in Korea,
+the United States, and the United Kingdom, gives them tasks, helps them plan,
+and funds their work.
 
 > **Read [REVIEW.md](./REVIEW.md) before publishing.** It lists the facts that
 > still need confirmation from the project owner.
@@ -33,10 +29,28 @@ Stack: React 19, TypeScript, Vite, Tailwind CSS v4, React Router.
 | What | Where |
 | --- | --- |
 | Home page wording | `src/content/home.ts` |
-| People (Council, founders, branch presidents) | `src/content/leadership.ts` |
+| **Events, photographs, films** (gallery, timeline, branch pages) | `src/content/events.ts` |
+| People (Council, executive team, branch presidents) | `src/content/leadership.ts` |
 | Branches, contact address, navigation, page title/description | `src/content/site.ts` |
 | Policy pages | `src/content/legal.ts` |
 | Retired routes and where they redirect | `src/content/redirects.json` (mirror changes into `vercel.json`) |
+
+### Adding an event to the gallery
+
+1. Put the photographs in `src/assets/activities/<event-id>/`. Any size: they
+   are resized and compressed when the site is built.
+2. Add an entry at the top of the list in `src/content/events.ts`: title,
+   `branch` (`korea`, `united-states`, or `united-kingdom`), `theme`, date, one
+   sentence, and a description (`alt`) for each photograph. For a film, add its
+   YouTube ID under `videos`.
+
+The gallery, its filters and counts, and the branch's own page update from that
+entry. The first UK or US event replaces that branch's placeholder. To feature
+an event on the home page timeline, add its id to `timeline.events` in
+`src/content/home.ts`.
+
+Do not add photographs in which young children can be recognized without their
+guardians' and the host center's agreement.
 
 ### People
 
@@ -45,12 +59,11 @@ when `approved: true`, and each field renders only when it is filled in, so a
 missing fact never leaves a broken layout.
 
 - `category` decides where a person appears: `council-active` and
-  `council-alumni` (the Council roster), `founding` (Founding leadership row),
+  `council-alumni` (the Council roster), `founding` (Founding leadership),
   `executive` (Executive Leadership Team row, below the Council: officers
   who support the organization but aren't Council members), and
-  `branch-representative` (Current branch leadership row under Branches).
-- While there is no confirmed `council-active` member, the Council section shows
-  "Council formation in progress" and the Founding leadership row only.
+  `branch-representative` (National branch leadership, by country).
+- Everyone published gets a profile page at `/leadership/<id>`.
 - `formerRoles[].years` is for **verified** service years only. Never derive
   them from graduation years.
 - Portraits go in `src/assets/leadership/` and are referenced as
@@ -62,11 +75,16 @@ missing fact never leaves a broken layout.
 
 ```
 src/
-  pages/Home.tsx              Hero → Purpose → Branches → Council → Continuity
-  components/home/            One file per home-page section, plus PersonCard
-  components/layout/          Header (four anchors), Footer, Layout
-  pages/Contact.tsx           Contact form (Web3Forms) + email + branch links
-  pages/LegalPage.tsx         Privacy, Terms, Participant Safety
+  pages/Home.tsx          Hero, Purpose, Branches, Work, Marquee, Timeline, Council, HowWeWork
+  pages/Gallery.tsx       All photographs and films, filtered by branch, type, event, year
+  pages/Branch.tsx        One template for all three branches (/branches/<id>)
+  pages/Profile.tsx       One person (/leadership/<id>)
+  pages/Contact.tsx       Contact form (Web3Forms), email, branch links
+  pages/LegalPage.tsx     Privacy, Terms, Participant Safety
+  components/home/        One file per home-page section, plus PersonCard
+  components/layout/      Header, Footer, Layout, Intro (the opening)
+  lib/flight.ts           The dove's flight path and timing
+  lib/silk.ts             The cloth simulation and the lettering on it
 ```
 
 ## Motion
@@ -76,20 +94,24 @@ All interaction runs on a small in-house engine, with no animation library.
 | What | Where |
 | --- | --- |
 | Scroll loop, scroll-progress and media-query hooks, reveal observer | `src/lib/motion.ts` |
-| Word/letter reveals, magnetic buttons, counters, cursor, drag rails, lightbox, page-transition links, hero particles | `src/components/motion/` |
-| All motion CSS (reveals, buttons, cursor, header, sheets, keyframes) | `src/index.css`, "Interaction & motion" |
+| Word/letter reveals, magnetic buttons, counters, drag rails, lightbox, page-transition links, hero particles | `src/components/motion/` |
+| All motion CSS (reveals, buttons, header, sheets, keyframes) | `src/index.css`, "Interaction & motion" |
 
 Rules the code keeps:
 
 - Anything that starts hidden is hidden only under `html.motion-ok`, which is
   added when JavaScript runs and the visitor has not asked for reduced motion.
 - Reduced motion, touch screens and narrow or short windows get static
-  versions of the pinned sections (`PinnedWall` → `RailWall`,
-  `PinnedStory` → `StaticStory`). Content is identical in both.
+  versions of the pinned sections (`PinnedTimeline` → `RailTimeline`;
+  `HowWeWork` steps become buttons). Content is identical in both.
 - Mark an element `data-reveal="up" | "clip"` to have it enter on scroll;
   stagger with `style={{ '--d': '120ms' }}`. For `clip`, put the attribute on
   a wrapper: the clip applies to its child.
-- `data-cursor="Label"` gives the custom cursor a label over that element.
+### The opening
+
+Plays once per browser session; "Replay the opening" in the footer shows it
+again. `TEMPO` in `src/lib/flight.ts` slows down or speeds up the whole piece.
+It never runs under reduced motion.
 
 ## Forms
 
