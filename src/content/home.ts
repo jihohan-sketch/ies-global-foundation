@@ -15,6 +15,8 @@ export interface Photo {
 
 const environmentalForum = 'Fourth Ethics Forum, Nowon-gu Council, Seoul, March 2026'
 const nanoom = 'Volunteering with Nanoom Korea, IES Korea'
+/** Caption follows the Drive folder's own name for the event. */
+const ymunFair = 'IES stand, YMUN 2026 Community Fair, November 2026'
 
 export const hero = {
   eyebrow: 'IES Global Foundation',
@@ -61,6 +63,36 @@ export const reel = {
     'Forums, service, and partnerships are planned and run by students. These are a few of the rooms they have led.',
   photos: [
     {
+      src: '/activities/ymun-2026-community-fair/team-boards.jpg',
+      alt: 'Five IES students posing with the society’s two display boards, between the “Join IES” and “Ethics in Action” banners.',
+      caption: ymunFair,
+    },
+    {
+      src: '/activities/ymun-2026-community-fair/banners.jpg',
+      alt: 'The IES Korea banners at the fair: “Ethics in Action” and “Join IES”, listing ethics forums, teaching and leadership.',
+      caption: ymunFair,
+    },
+    {
+      src: '/activities/ymun-2026-community-fair/booth-crowd.jpg',
+      alt: 'Visitors crowding around the IES stand while students explain the display boards.',
+      caption: ymunFair,
+    },
+    {
+      src: '/activities/ymun-2026-community-fair/booth-visitors.jpg',
+      alt: 'IES students behind their table talking with visitors, with leaflets laid out along the table.',
+      caption: ymunFair,
+    },
+    {
+      src: '/activities/ymun-2026-community-fair/team-banners.jpg',
+      alt: 'Five IES students in suits raising their fists in front of the society’s banners.',
+      caption: ymunFair,
+    },
+    {
+      src: '/activities/ymun-2026-community-fair/display-boards.jpg',
+      alt: 'An IES student holding up both of the society’s display boards.',
+      caption: ymunFair,
+    },
+    {
       src: '/activities/environmental-ethics-forum/delegates.jpg',
       alt: 'Two IES students at a council desk, one speaking into a microphone while the other reads from a brief.',
       caption: environmentalForum,
@@ -74,21 +106,6 @@ export const reel = {
       src: '/activities/environmental-ethics-forum/group.jpg',
       alt: 'The forum participants photographed together in the council chamber at the close of the session.',
       caption: environmentalForum,
-    },
-    {
-      src: '/activities/nanoom-korea-partnership/home-visit.jpg',
-      alt: 'IES volunteers seated on the floor with residents during a home visit.',
-      caption: nanoom,
-    },
-    {
-      src: '/activities/environmental-ethics-forum/speaking.jpg',
-      alt: 'An IES student speaking into a desk microphone from the council benches.',
-      caption: environmentalForum,
-    },
-    {
-      src: '/activities/nanoom-korea-partnership/serving.jpg',
-      alt: 'Volunteers plating and serving food.',
-      caption: nanoom,
     },
   ] satisfies Photo[],
 }
@@ -157,4 +174,21 @@ export const continuity = {
   ],
   closing:
     'We want every generation to have the opportunity to lead IES and the support to pass it on.',
+}
+
+/**
+ * The note-writing toy in the Continuity section. The examples are generic
+ * handover advice written for this site, not quotations from anyone.
+ */
+export const handoverNote = {
+  heading: 'A note for the next team',
+  prompt: 'Every handover starts with something written down. Try one.',
+  privacy: 'Nothing you type here is saved or sent anywhere. It stays on this page.',
+  examples: [
+    'Write down why, not just what.',
+    'Introduce your successor to every partner by name.',
+    'Leave the shared drive tidier than you found it.',
+    'Start the handover long before your last month.',
+    'Pass on the passwords, and the people.',
+  ],
 }

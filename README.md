@@ -69,6 +69,28 @@ src/
   pages/LegalPage.tsx         Privacy, Terms, Participant Safety
 ```
 
+## Motion
+
+All interaction runs on a small in-house engine, with no animation library.
+
+| What | Where |
+| --- | --- |
+| Scroll loop, scroll-progress and media-query hooks, reveal observer | `src/lib/motion.ts` |
+| Word/letter reveals, magnetic buttons, counters, cursor, drag rails, lightbox, page-transition links, hero particles | `src/components/motion/` |
+| All motion CSS (reveals, buttons, cursor, header, sheets, keyframes) | `src/index.css`, "Interaction & motion" |
+
+Rules the code keeps:
+
+- Anything that starts hidden is hidden only under `html.motion-ok`, which is
+  added when JavaScript runs and the visitor has not asked for reduced motion.
+- Reduced motion, touch screens and narrow or short windows get static
+  versions of the pinned sections (`PinnedWall` → `RailWall`,
+  `PinnedStory` → `StaticStory`). Content is identical in both.
+- Mark an element `data-reveal="up" | "clip"` to have it enter on scroll;
+  stagger with `style={{ '--d': '120ms' }}`. For `clip`, put the attribute on
+  a wrapper: the clip applies to its child.
+- `data-cursor="Label"` gives the custom cursor a label over that element.
+
 ## Forms
 
 `src/components/sections/ContactForm.tsx` posts to **Web3Forms**, which emails

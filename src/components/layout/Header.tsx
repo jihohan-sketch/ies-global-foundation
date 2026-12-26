@@ -1,109 +1,259 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { sectionNav } from '@/content/site'
+import { Magnetic } from '@/components/motion/Magnetic'
+import { TransitionLink } from '@/components/motion/TransitionLink'
+import { branches, sectionNav } from '@/content/site'
+import { onFrame } from '@/lib/motion'
 import { cx } from '@/lib/utils'
 import { Logo } from './Logo'
 
+/** Warm the lazily loaded contact page before the click lands. */
+const preloadContact = () => void import('@/pages/Contact')
+
 /**
- * Which home-page section is in view. A section counts as current once its
- * top passes a line a third of the way down the viewport.
+ * Which home-page section is in view: the last one whose top has passed a
+ * line a third of the way down the viewport.
  */
 function useActiveSection(enabled: boolean) {
   const [active, setActive] = useState<string | null>(null)
-
   useEffect(() => {
     if (!enabled) {
       setActive(null)
       return
     }
-    const targets = sectionNav
-      .map((item) => document.getElementById(item.id))
-      .filter((el): el is HTMLElement => el !== null)
-
-    const observer = new IntersectionObserver(
-      () => {
-        const line = window.innerHeight / 3
-        let current: string | null = null
-        for (const el of targets) {
-          if (el.getBoundingClientRect().top <= line) current = el.id
-        }
-        setActive(current)
-      },
-      { rootMargin: '0px 0px -66% 0px', threshold: [0, 1] },
-    )
-    targets.forEach((el) => observer.observe(el))
-    return () => observer.disconnect()
+    return onFrame(() => {
+      const line = window.innerHeight / 3
+      let current: string | null = null
+      for (const item of sectionNav) {
+        const el = document.getElementById(item.id)
+        if (el && el.getBoundingClientRect().top <= line) current = el.id
+      }
+      setActive((prev) => (prev === current ? prev : current))
+    })
   }, [enabled])
-
   return active
 }
 
 /**
- * Sticky header with the four section anchors and a contact button. On small
- * screens the anchors drop to a second row rather than hiding behind a menu
- * button: there are only four, and they are the whole navigation.
+ * Header chrome driven by scroll, written straight to the DOM: the reading
+ * progress line, and hiding on the way down / returning on the way up.
  */
-export function Header() {
-  const { pathname } = useLocation()
-  const active = useActiveSection(pathname === '/')
+function useScrollChrome(header: React.RefObject<HTMLElement | null>, bar: React.RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    let lastY = window.scrollY
+    return onFrame(() => {
+      const y = window.scrollY
+      const max = document.documentElement.scrollHeight - window.innerHeight
+      if (bar.current) bar.current.style.transform = `scaleX(${max > 0 ? y / max : 0})`
+      const el = header.current
+      if (el) {
+        const down = y > lastY + 4
+        const up = y < lastY - 4
+        if (y < 120 || up) el.dataset.hidden = 'false'
+        else if (down && !el.contains(document.activeElement)) el.dataset.hidden = 'true'
+        el.dataset.scrolled = y > 8 ? 'true' : 'false'
+      }
+      lastY = y
+    })
+  }, [header, bar])
+}
+
+/** The pill that slides between section links to mark the current one. */
+function useIndicator(list: React.RefObject<HTMLUListElement | null>, active: string | null) {
+  const [style, setStyle] = useState<CSSProperties>({ opacity: 0 })
+  useLayoutEffect(() => {
+    const ul = list.current
+    const link = ul?.querySelector<HTMLElement>(`[data-id="${active}"]`)
+    if (!ul || !link) {
+      setStyle((s) => ({ ...s, opacity: 0 }))
+      return
+    }
+    setStyle({
+      opacity: 1,
+      width: link.offsetWidth,
+      transform: `translateX(${link.offsetLeft}px)`,
+    })
+  }, [list, active])
+  return style
+}
+
+function MobileMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const panel = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!open) return
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    panel.current?.querySelector<HTMLElement>('a')?.focus()
+    const key = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+      // Keep Tab inside the open menu.
+      // The Close button lives in the header, so it is part of the cycle.
+      if (e.key === 'Tab' && panel.current) {
+        const toggle = document.querySelector<HTMLElement>('.menu-button')
+        const items = [
+          ...(toggle ? [toggle] : []),
+          ...panel.current.querySelectorAll<HTMLElement>('a, button'),
+        ]
+        const first = items[0]
+        const last = items[items.length - 1]
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault()
+          last.focus()
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault()
+          first.focus()
+        }
+      }
+    }
+    window.addEventListener('keydown', key)
+    return () => {
+      document.body.style.overflow = prev
+      window.removeEventListener('keydown', key)
+    }
+  }, [open, onClose])
 
   return (
-    <header
-      data-ground="dark"
-      className="sticky top-0 z-40 border-b bg-navy text-paper"
+    <div
+      ref={panel}
+      id="mobile-menu"
+      data-open={open}
+      inert={!open}
+      className="mobile-menu fixed inset-0 z-50 flex flex-col bg-navy px-6 pt-24 pb-10 text-paper md:hidden"
     >
-      <div className="container-page flex flex-col gap-2 py-3 md:flex-row md:items-center md:justify-between md:gap-6">
-        <div className="flex items-center justify-between gap-4">
-          <Link to="/" className="rounded-sm" aria-label="IES Global Foundation, home">
-            <Logo variant="light" />
-          </Link>
-          <Link
-            to="/contact"
-            className="rounded-full border border-[var(--rule-strong)] px-4 py-1.5 text-[0.875rem] font-medium transition-colors hover:border-gold hover:text-gold-300 md:hidden"
-          >
-            Contact
-          </Link>
-        </div>
-        <div className="flex items-center gap-4">
-          <nav aria-label="Sections">
-            <ul className="-mx-2 flex flex-wrap items-center gap-x-1 text-[0.875rem] font-medium md:mx-0">
-              {sectionNav.map((item) => {
-                const current = active === item.id
-                return (
-                  <li key={item.id}>
-                    <Link
-                      to={{ pathname: '/', hash: item.id }}
-                      aria-current={current ? 'location' : undefined}
-                      className={cx(
-                        'inline-block rounded-full px-3 py-1.5 transition-colors',
-                        current ? 'bg-paper/10 text-gold-300' : 'text-mist hover:text-paper',
-                      )}
-                    >
-                      {'short' in item ? (
-                        <>
-                          <span className="sm:hidden" aria-hidden>
-                            {item.short}
-                          </span>
-                          <span className="max-sm:sr-only">{item.label}</span>
-                        </>
-                      ) : (
-                        item.label
-                      )}
-                    </Link>
-                  </li>
-                )
-              })}
-            </ul>
-          </nav>
-          <Link
-            to="/contact"
-            aria-current={pathname === '/contact' ? 'page' : undefined}
-            className="hidden rounded-full bg-gold px-4 py-2 text-[0.875rem] font-semibold text-navy transition-colors hover:bg-gold-300 md:inline-block"
-          >
-            Contact
-          </Link>
-        </div>
+      <nav aria-label="Menu">
+        <ul className="space-y-1">
+          {sectionNav.map((item, i) => (
+            <li key={item.id} className="menu-item" style={{ '--i': i } as CSSProperties}>
+              <Link
+                to={{ pathname: '/', hash: item.id }}
+                onClick={onClose}
+                className="flex items-baseline gap-4 py-2 font-serif text-[2.75rem] leading-tight"
+              >
+                <span className="font-sans text-[0.875rem] text-gold tabular-nums">0{i + 1}</span>
+                {item.label}
+              </Link>
+            </li>
+          ))}
+          <li className="menu-item" style={{ '--i': sectionNav.length } as CSSProperties}>
+            <TransitionLink
+              to="/contact"
+              onClick={onClose}
+              className="flex items-baseline gap-4 py-2 font-serif text-[2.75rem] leading-tight text-gold-300"
+            >
+              <span className="font-sans text-[0.875rem] text-gold tabular-nums">0{sectionNav.length + 1}</span>
+              Contact
+            </TransitionLink>
+          </li>
+        </ul>
+      </nav>
+      <div className="menu-item mt-auto border-t pt-6 text-[0.9375rem] text-mist" style={{ '--i': 6 } as CSSProperties}>
+        <p>National branches</p>
+        <ul className="mt-2 flex gap-6">
+          {branches.map((b) => (
+            <li key={b.id}>
+              <a href={b.href} target="_blank" rel="noopener noreferrer" className="link text-paper">
+                {b.name}
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            </li>
+          ))}
+        </ul>
       </div>
-    </header>
+    </div>
+  )
+}
+
+/**
+ * Sticky header. Desktop: section links with a sliding marker, and a contact
+ * button. Phones: the mark and a menu button that opens a full-screen menu.
+ */
+export function Header() {
+  const { pathname, hash } = useLocation()
+  const onHome = pathname === '/'
+  const active = useActiveSection(onHome)
+  const header = useRef<HTMLElement>(null)
+  const bar = useRef<HTMLSpanElement>(null)
+  const list = useRef<HTMLUListElement>(null)
+  const [open, setOpen] = useState(false)
+  const close = useCallback(() => setOpen(false), [])
+  useScrollChrome(header, bar)
+  const indicator = useIndicator(list, active)
+
+  // Close the menu on any navigation.
+  useEffect(() => {
+    setOpen(false)
+  }, [pathname, hash])
+
+  return (
+    <>
+      <header
+        ref={header}
+        data-ground="dark"
+        data-hidden="false"
+        className="site-header sticky top-0 z-[55] border-b bg-navy text-paper"
+      >
+        <div className="container-page flex items-center justify-between gap-6 py-3">
+          <TransitionLink to="/" className="relative z-[56] rounded-sm" aria-label="IES Global Foundation, home">
+            <Logo variant="light" />
+          </TransitionLink>
+
+          <div className="hidden items-center gap-4 md:flex">
+            <nav aria-label="Sections">
+              <ul ref={list} className="relative flex items-center text-[0.875rem] font-medium">
+                <span aria-hidden className="nav-indicator" style={indicator} />
+                {sectionNav.map((item) => {
+                  const current = active === item.id
+                  return (
+                    <li key={item.id} data-id={item.id} className="relative">
+                      <Link
+                        to={{ pathname: '/', hash: item.id }}
+                        aria-current={current ? 'location' : undefined}
+                        className={cx(
+                          'nav-link inline-block rounded-full px-3.5 py-1.5 transition-colors duration-300',
+                          current ? 'text-gold-300' : 'text-mist hover:text-paper',
+                        )}
+                      >
+                        <span className="nav-roll" data-text={item.label}>
+                          {item.label}
+                        </span>
+                      </Link>
+                    </li>
+                  )
+                })}
+              </ul>
+            </nav>
+            <Magnetic>
+              <TransitionLink
+                to="/contact"
+                onPointerEnter={preloadContact}
+                onFocus={preloadContact}
+                aria-current={pathname === '/contact' ? 'page' : undefined}
+                className="btn btn-gold px-5 py-2 text-[0.875rem]"
+              >
+                <span className="btn-label">Contact</span>
+              </TransitionLink>
+            </Magnetic>
+          </div>
+
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            onClick={() => setOpen((v) => !v)}
+            className="menu-button relative z-[56] flex h-11 items-center gap-3 rounded-full border border-[var(--rule-strong)] pr-4 pl-3 text-[0.875rem] font-medium md:hidden"
+            data-open={open}
+          >
+            <span aria-hidden className="menu-lines">
+              <span />
+              <span />
+            </span>
+            {open ? 'Close' : 'Menu'}
+          </button>
+        </div>
+        <span ref={bar} aria-hidden className="scroll-progress" />
+      </header>
+      <MobileMenu open={open} onClose={close} />
+    </>
   )
 }
