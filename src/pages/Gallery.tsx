@@ -2,12 +2,14 @@ import { useCallback, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { MediaWall } from '@/components/gallery/MediaWall'
 import { Lightbox } from '@/components/motion/Lightbox'
+import { TransitionLink } from '@/components/motion/TransitionLink'
 import { BranchNotice } from '@/components/ui/BranchNotice'
+import { Choice } from '@/components/ui/Choice'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { eventMedia, eventMeta, events, organizationVideos, videoItem, type MediaItem } from '@/content/events'
+import { storiesByEvent } from '@/content/news'
 import { branchById, branches, site } from '@/content/site'
 import { useSeo } from '@/lib/seo'
-import { cx } from '@/lib/utils'
 
 type Show = 'all' | 'photo' | 'video'
 interface Group {
@@ -15,6 +17,8 @@ interface Group {
   title: string
   meta?: string
   summary?: string
+  /** Set when the group is one event, which has a page of its own. */
+  eventId?: string
   items: MediaItem[]
 }
 
@@ -23,35 +27,6 @@ const SHOW: [Show, string][] = [
   ['photo', 'Photos'],
   ['video', 'Films'],
 ]
-
-function Choice<T extends string>({
-  label,
-  options,
-  value,
-  onChange,
-}: {
-  label: string
-  options: (readonly [T, string, number?])[]
-  value: T
-  onChange: (v: T) => void
-}) {
-  return (
-    <div role="group" aria-label={label} className="flex flex-wrap gap-1">
-      {options.map(([v, text, count]) => (
-        <button
-          key={v}
-          type="button"
-          aria-pressed={v === value}
-          onClick={() => onChange(v)}
-          className={cx('choice', v === value && 'is-on')}
-        >
-          {text}
-          {count !== undefined && <span className="ml-2 text-[0.75rem] tabular-nums opacity-70">{count}</span>}
-        </button>
-      ))}
-    </div>
-  )
-}
 
 /**
  * Every photograph and film in events.ts, by branch, by event or by year. The
@@ -100,6 +75,7 @@ export default function Gallery() {
         title: e.title,
         meta: eventMeta(e),
         summary: e.summary,
+        eventId: e.id,
         items: eventMedia(e).filter(keep),
       }))
     }
@@ -165,7 +141,23 @@ export default function Gallery() {
                   {g.title}
                 </h2>
               </div>
-              {g.summary && <p className="max-w-[38rem] text-ink-soft">{g.summary}</p>}
+              {g.summary && (
+                <div className="max-w-[38rem]">
+                  <p className="text-ink-soft">{g.summary}</p>
+                  {g.eventId && (
+                    <p className="mt-2 flex flex-wrap gap-x-6 gap-y-1 text-[0.9375rem] font-medium text-navy">
+                      <TransitionLink to={`/events/${g.eventId}`} className="link">
+                        About this event
+                      </TransitionLink>
+                      {storiesByEvent(g.eventId).map((s) => (
+                        <TransitionLink key={s.slug} to={`/news/${s.slug}`} className="link">
+                          Story: {s.title}
+                        </TransitionLink>
+                      ))}
+                    </p>
+                  )}
+                </div>
+              )}
             </div>
             <MediaWall items={g.items} onOpen={(m) => setOpen(items.indexOf(m))} />
           </section>

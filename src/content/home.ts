@@ -1,7 +1,7 @@
 /**
  * Home page copy. Edit wording here; the components only lay it out.
- * Events and photographs come from events.ts, people from leadership.ts, and
- * branches from site.ts.
+ * Events, news, people, branches, and figures are edited at /admin and live in
+ * src/content/data/.
  */
 import type { EventTheme } from './events'
 
@@ -24,8 +24,8 @@ export const hero = {
     caption: 'Fourth Ethics Forum, Nowon-gu Council, Seoul, March 2026',
   } satisfies Photo,
   body: 'IES Global Foundation connects the student-led IES branches in Korea, the United States, and the United Kingdom. We give them tasks, help them plan, and fund their work.',
-  primary: { label: 'Explore the branches', anchor: 'branches' },
-  secondary: { label: 'See the work', anchor: 'work' },
+  primary: { label: 'Explore the branches', to: '/#branches' },
+  secondary: { label: 'Join IES', to: '/join' },
 }
 
 export const purpose = {
@@ -54,6 +54,14 @@ export const branchesCopy = {
   heading: 'Three branches, one network',
   intro:
     'Each national branch leads its own student community. The Foundation connects all three and backs their work.',
+}
+
+export const impactCopy = { heading: 'What it adds up to' }
+
+export const latestCopy = {
+  heading: 'News and stories',
+  events: 'On the calendar',
+  noEvents: 'No new dates have been announced yet. They will appear here as soon as a branch confirms them.',
 }
 
 /** "What students do": three kinds of work, each laid out its own way. */
@@ -157,7 +165,7 @@ export const howWeWork = {
     },
     {
       q: 'I want to join, or start something at my school. Who do I ask?',
-      a: 'Contact the branch in your country. Programs, events, chapters, and membership are run by the branches themselves.',
+      a: 'Start on the Join page. It takes you to the branch in your country, which runs its own programs, events, chapters, and membership.',
     },
   ],
   closing: 'Students lead the work. We make sure they have what it takes.',
@@ -165,6 +173,6 @@ export const howWeWork = {
 
 export const closingCta = {
   heading: 'Talk to the Foundation',
-  body: 'Questions about the Foundation, its Leadership Council, or support for a branch come here. For programs, events, and chapters, contact your national branch.',
+  body: 'Questions about the Foundation, its Leadership Council, or support for a branch come here. To become a member or start a chapter, use the Join page.',
   primary: { label: 'Contact the Foundation', href: '/contact' },
 }

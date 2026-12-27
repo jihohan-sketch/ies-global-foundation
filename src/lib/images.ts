@@ -39,14 +39,14 @@
  */
 
 /** The generated WebP ladder for each asset, as a ready-made `srcset` string. */
-const srcsets = import.meta.glob<string>('../assets/{leadership,activities}/**/*.{jpg,jpeg,png}', {
+const srcsets = import.meta.glob<string>('../assets/{leadership,activities,news}/**/*.{jpg,jpeg,png,webp}', {
   eager: true,
   query: '?w=480;960;1600&format=webp&as=srcset',
   import: 'default',
 })
 
 /** The middle rung on its own, for `src`. */
-const fallbacks = import.meta.glob<string>('../assets/{leadership,activities}/**/*.{jpg,jpeg,png}', {
+const fallbacks = import.meta.glob<string>('../assets/{leadership,activities,news}/**/*.{jpg,jpeg,png,webp}', {
   eager: true,
   query: '?w=960&format=webp',
   import: 'default',
@@ -54,7 +54,7 @@ const fallbacks = import.meta.glob<string>('../assets/{leadership,activities}/**
 
 /** Width and height (of the smallest rung), so layouts can reserve the right shape. */
 const metas = import.meta.glob<{ width: number; height: number }>(
-  '../assets/activities/**/*.{jpg,jpeg,png}',
+  '../assets/{activities,news}/**/*.{jpg,jpeg,png,webp}',
   { eager: true, query: '?w=480&format=webp&as=meta:width;height', import: 'default' },
 )
 

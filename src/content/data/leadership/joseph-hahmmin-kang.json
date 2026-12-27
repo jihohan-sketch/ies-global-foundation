@@ -1,0 +1,23 @@
+{
+  "name": "Joseph Hahmmin Kang",
+  "photo": "/leadership/joseph-hahmmin-kang.jpg",
+  "currentRole": "Director of Global Operations, IES Global Foundation",
+  "formerRoles": [
+    {
+      "role": "Co-President, then 2nd President",
+      "organization": "IES",
+      "years": "2023–2026"
+    },
+    {
+      "role": "Co-founder",
+      "organization": "IES",
+      "years": "2023"
+    }
+  ],
+  "contribution": "Coordinates the work that runs between the national branches.",
+  "branch": "foundation",
+  "category": "council-active",
+  "membershipStatus": "confirmed",
+  "order": 1,
+  "approved": true
+}

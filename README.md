@@ -17,44 +17,104 @@ npm run dev
 | Script | What it does |
 | --- | --- |
 | `npm run dev` | Dev server at <http://localhost:5173> |
-| `npm run build` | Regenerates the sitemap, typechecks, builds to `dist/` |
+| `npm run build` | Checks the content, regenerates the sitemap, typechecks, builds to `dist/` |
 | `npm run preview` | Serves the production build locally |
 | `npm run typecheck` | TypeScript only |
 | `npm run lint` | oxlint |
+| `npm run content:check` | Checks every content file and explains any mistake |
 
 Stack: React 19, TypeScript, Vite, Tailwind CSS v4, React Router.
 
 ## Editing content
 
+### In the browser, at `/admin`
+
+`/admin` is a content editor ([Sveltia CMS](https://sveltiacms.app)) for news,
+events, photographs, films, impact figures, branches, and leadership. It has no
+server, database, or password of its own: an editor signs in with a GitHub
+access token, and each save is a commit to `main`, which redeploys the site in a
+minute or two. Someone without write access to the repository can open the page
+but cannot save.
+
+**Giving someone access**
+
+1. Repository owner: on GitHub, Settings → Collaborators → add the person.
+2. The editor creates a token under GitHub → Settings → Developer settings →
+   Personal access tokens, with an expiry date.
+   - The repository owner can use a *fine-grained* token limited to this
+     repository, with Contents: Read and write.
+   - A collaborator on a personal account's repository has to use a *classic*
+     token with the `public_repo` scope. That scope covers all their public
+     repositories, so moving this repository to a GitHub organization, where
+     fine-grained tokens work for everyone, is the better long-term setup.
+3. Open `/admin`, choose **Sign In Using Access Token**, and paste it. Treat the
+   token like a password. To end someone's access, remove them on GitHub.
+
+The repository is **public**. Everything in it can be read by anyone, including
+drafts and items marked hidden. Never put applications or personal data in it.
+
+If a save breaks a rule (a photograph without a description, an event that ends
+before it begins), the build stops, the live site stays as it was, and the
+Vercel log names the file and the problem.
+
+### Where everything lives
+
 | What | Where |
 | --- | --- |
+| News and stories, one file each | `src/content/data/news/` |
+| Events and programs, one file each | `src/content/data/events/` |
+| People, one file each | `src/content/data/leadership/` |
+| Branches: introduction, website, Instagram, sign-up form | `src/content/data/branches/` |
+| **Impact figures** | `src/content/data/impact.json` |
+| Films about IES that belong to no event | `src/content/data/films.json` |
 | Home page wording | `src/content/home.ts` |
-| **Events, photographs, films** (gallery, timeline, branch pages) | `src/content/events.ts` |
-| People (Council, executive team, branch presidents) | `src/content/leadership.ts` |
-| Branches, contact address, navigation, page title/description | `src/content/site.ts` |
+| Join page wording | `src/content/join.ts` |
+| Contact address, navigation, page title/description | `src/content/site.ts` |
 | Policy pages | `src/content/legal.ts` |
 | Retired routes and where they redirect | `src/content/redirects.json` (mirror changes into `vercel.json`) |
 
-### Adding an event to the gallery
+The files in `data/` are what `/admin` edits. A file's name is its web address
+(`news/petition-on-children-and-ai.json` → `/news/petition-on-children-and-ai`),
+so renaming one breaks links to it. A new field has to be added in three places:
+the loader in `src/content/`, `src/admin/config.ts`, and
+`scripts/check-content.mjs`.
 
-1. Put the photographs in `src/assets/activities/<event-id>/`. Any size: they
-   are resized and compressed when the site is built.
-2. Add an entry at the top of the list in `src/content/events.ts`: title,
-   `branch` (`korea`, `united-states`, or `united-kingdom`), `theme`, date, one
-   sentence, and a description (`alt`) for each photograph. For a film, add its
-   YouTube ID under `videos`.
+### Events
 
-The gallery, its filters and counts, and the branch's own page update from that
-entry. The first UK or US event replaces that branch's placeholder. To feature
-an event on the home page timeline, add its id to `timeline.events` in
-`src/content/home.ts`.
+Add one at `/admin`. Whether it is upcoming or past is worked out from its date,
+in the visitor's browser, so nothing has to be moved by hand afterwards. It
+appears in the calendar, on its own page, on the branch's page, and, once it has
+photographs, in the gallery. Dates can be a day (`2027-03-14`) or a month
+(`2027-03`). To feature an event on the home page timeline, add its id to
+`timeline.events` in `src/content/home.ts`.
+
+### News
+
+Link a story to its **related events** and the connection shows on both pages.
+The newest story marked as leading heads the news page.
+
+### Impact figures
+
+Only figures marked **Verified** are shown. Countries, projects, and Ethics
+Forums are counted from the content itself. Schools and chapters are in the file
+without a number, waiting for one the branches agree on.
+
+### Membership inquiries
+
+Korea and the United States have their own Google Forms, so their responses are
+in the owner's Google account. Everything else sent from `/join` and `/contact`
+arrives in the Web3Forms inbox (theiesociety@gmail.com). Join messages have the
+subject `[Join] Country — Pathway — Name`, so a mail filter on `[Join]` collects
+them. To give the UK its own form, paste its address into the branch at `/admin`.
+
+### Photographs
 
 Do not add photographs in which young children can be recognized without their
 guardians' and the host center's agreement.
 
 ### People
 
-Each person is one record in `src/content/leadership.ts`. A record renders only
+Each person is one file in `src/content/data/leadership/`. A record renders only
 when `approved: true`, and each field renders only when it is filled in, so a
 missing fact never leaves a broken layout.
 
@@ -75,13 +135,18 @@ missing fact never leaves a broken layout.
 
 ```
 src/
-  pages/Home.tsx          Hero, Purpose, Branches, Work, Marquee, Timeline, Council, HowWeWork
+  pages/Home.tsx          Hero, Purpose, Branches (map), Impact, Work, Marquee, Timeline, Latest, Council, HowWeWork, JoinBand
+  pages/News.tsx          All stories; Story.tsx is one of them (/news/<id>)
+  pages/Events.tsx        Upcoming, calendar, programs, past; Event.tsx is one of them (/events/<id>)
+  pages/Join.tsx          What IES is, ways in, and the form for the visitor's country
   pages/Gallery.tsx       All photographs and films, filtered by branch, type, event, year
   pages/Branch.tsx        One template for all three branches (/branches/<id>)
   pages/Profile.tsx       One person (/leadership/<id>)
   pages/Contact.tsx       Contact form (Web3Forms), email, branch links
   pages/LegalPage.tsx     Privacy, Terms, Participant Safety
   components/home/        One file per home-page section, plus PersonCard
+  admin/                  Setup of the content editor at /admin
+  lib/atlas.ts            Map positions, written by scripts/generate-atlas.mjs with atlas.svg
   components/layout/      Header, Footer, Layout, Intro (the opening)
   lib/flight.ts           The dove's flight path and timing
   lib/dove.ts             Bends the dove artwork: wing beats, tail, head, turns
@@ -108,6 +173,7 @@ Rules the code keeps:
 - Mark an element `data-reveal="up" | "clip"` to have it enter on scroll;
   stagger with `style={{ '--d': '120ms' }}`. For `clip`, put the attribute on
   a wrapper: the clip applies to its child.
+
 ### The opening
 
 Plays once per browser session; "Replay the opening" in the footer shows it
@@ -116,15 +182,17 @@ It never runs under reduced motion.
 
 ## Forms
 
-`src/components/sections/ContactForm.tsx` posts to **Web3Forms**, which emails
+`ContactForm.tsx` and `JoinForm.tsx` in `src/components/sections/` share
+`src/lib/useInquiry.ts`, which posts to **Web3Forms**, which emails
 the submission to the inbox the access key belongs to. If that fails, the
 visitor gets a pre-filled `mailto:` draft. The key in `src/lib/forms.ts` is a
 public identifier, not a secret; set `VITE_WEB3FORMS_KEY` to rotate it.
 
 ## Deploying
 
-Static build, hosted on Vercel. `vercel.json` rewrites every path to
-`/index.html` (client-side routing), sends the security headers, and redirects
+Static build, hosted on Vercel. `vercel.json` rewrites `/admin` to
+the content editor and every other path to `/index.html` (client-side routing),
+sends the security headers (the editor has its own, looser policy), and redirects
 the previous site's routes to the matching home-page section. The redirects are
 currently temporary (`permanent: false`); switch them to permanent once the
 redesign is approved.

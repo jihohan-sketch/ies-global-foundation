@@ -2,18 +2,18 @@ import { useState, type CSSProperties } from 'react'
 import { SplitWords } from '@/components/motion/SplitWords'
 import { TransitionLink } from '@/components/motion/TransitionLink'
 import { Picture } from '@/components/ui/Picture'
-import { eventById, eventMeta, eventsByTheme } from '@/content/events'
+import { eventById, eventMeta, eventsByTheme, pastEvents } from '@/content/events'
 import { work } from '@/content/home'
 import { SIZES } from '@/lib/images'
 import { cx } from '@/lib/utils'
 import { Section, SectionHeading } from './Section'
 
-const toEvent = (id: string) => `/gallery#${id}`
+const toEvent = (id: string) => `/events/${id}`
 
 /** Short names for the forum tabs: "First Ethics Forum — Bioethics" → parts. */
-const forums = [...eventsByTheme('forum')].reverse().map((e) => {
-  const [series, topic] = e.title.split(' — ')
-  return { event: e, series, topic }
+const forums = pastEvents(eventsByTheme('forum')).slice(0, 4).reverse().map((e) => {
+  const [series, topic = series] = e.title.split(' — ')
+  return { event: e, series: topic === series ? 'Ethics Forum' : series, topic }
 })
 
 /** Forums: one full-width photograph at a time, chosen from the four forums. */
@@ -38,11 +38,9 @@ function Forums() {
           <div key={current.event.id} className="index-detail">
             <p className="text-[0.875rem] text-gold-300">{eventMeta(current.event)}</p>
             <p className="mt-1 text-paper">{current.event.summary}</p>
-            {current.event.photos.length > 0 && (
-              <TransitionLink to={toEvent(current.event.id)} className="link mt-2 inline-block font-medium">
-                See the photographs
-              </TransitionLink>
-            )}
+            <TransitionLink to={toEvent(current.event.id)} className="link mt-2 inline-block font-medium">
+              About this forum
+            </TransitionLink>
           </div>
         </div>
         <div role="group" aria-label="Ethics Forums" className="stage-tabs">
@@ -118,7 +116,7 @@ function Engagement() {
           </p>
         </div>
         <ul className="mt-12 border-t border-[var(--rule-strong)]">
-          {eventsByTheme('engagement').map((e) => {
+          {pastEvents(eventsByTheme('engagement')).slice(0, 6).map((e) => {
             // The petition record is a document; its second photograph is the place.
             const p = e.id === 'national-assembly-petition' ? e.photos[1] : e.photos[0]
             return (
@@ -131,9 +129,11 @@ function Engagement() {
                     </span>
                     <span className="mt-2 block text-[0.9375rem] text-ink-soft">{e.summary}</span>
                   </span>
-                  <span className="ledger-photo">
-                    <Picture src={p.src} alt={p.alt} />
-                  </span>
+                  {p && (
+                    <span className="ledger-photo">
+                      <Picture src={p.src} alt={p.alt} />
+                    </span>
+                  )}
                 </TransitionLink>
               </li>
             )

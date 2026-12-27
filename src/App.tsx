@@ -8,6 +8,11 @@ import Home from '@/pages/Home'
 
 const Contact = lazy(() => import('@/pages/Contact'))
 const Gallery = lazy(() => import('@/pages/Gallery'))
+const News = lazy(() => import('@/pages/News'))
+const Story = lazy(() => import('@/pages/Story'))
+const Events = lazy(() => import('@/pages/Events'))
+const Event = lazy(() => import('@/pages/Event'))
+const Join = lazy(() => import('@/pages/Join'))
 const Branch = lazy(() => import('@/pages/Branch'))
 const Profile = lazy(() => import('@/pages/Profile'))
 const NotFound = lazy(() => import('@/pages/NotFound'))
@@ -20,6 +25,11 @@ export default function App() {
       <Route element={<Layout />}>
         <Route index element={<Home />} />
         <Route path="gallery" element={split(<Gallery />)} />
+        <Route path="news" element={split(<News />)} />
+        <Route path="news/:slug" element={split(<Story />)} />
+        <Route path="events" element={split(<Events />)} />
+        <Route path="events/:id" element={split(<Event />)} />
+        <Route path="join" element={split(<Join />)} />
         <Route path="branches/:id" element={split(<Branch />)} />
         <Route path="leadership/:id" element={split(<Profile />)} />
         <Route path="contact" element={split(<Contact />)} />

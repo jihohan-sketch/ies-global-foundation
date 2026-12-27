@@ -10,11 +10,8 @@
     { "from": "/global-network/united-kingdom", "to": "/branches/united-kingdom" },
     { "from": "/branches", "to": "/#branches" },
     { "from": "/our-work", "to": "/#work" },
-    { "from": "/impact", "to": "/#work" },
-    { "from": "/partners", "to": "/#work" },
-    { "from": "/news", "to": "/gallery" },
-    { "from": "/news/:slug", "to": "/gallery" },
-    { "from": "/join", "to": "/#branches" },
-    { "from": "/start-a-chapter", "to": "/#branches" }
+    { "from": "/impact", "to": "/#impact" },
+    { "from": "/partners", "to": "/join?as=school#apply" },
+    { "from": "/start-a-chapter", "to": "/join?as=chapter#apply" }
   ]
 }

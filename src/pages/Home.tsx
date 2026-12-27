@@ -2,6 +2,9 @@ import { Branches } from '@/components/home/Branches'
 import { Council } from '@/components/home/Council'
 import { Hero } from '@/components/home/Hero'
 import { HowWeWork } from '@/components/home/HowWeWork'
+import { Impact } from '@/components/home/Impact'
+import { JoinBand } from '@/components/home/JoinBand'
+import { Latest } from '@/components/home/Latest'
 import { Marquee } from '@/components/home/Marquee'
 import { Purpose } from '@/components/home/Purpose'
 import { Timeline } from '@/components/home/Timeline'
@@ -16,11 +19,14 @@ export default function Home() {
       <Hero />
       <Purpose />
       <Branches />
+      <Impact />
       <Work />
       <Marquee />
       <Timeline />
+      <Latest />
       <Council />
       <HowWeWork />
+      <JoinBand />
     </>
   )
 }

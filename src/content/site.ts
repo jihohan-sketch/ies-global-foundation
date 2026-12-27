@@ -4,10 +4,11 @@
 import crestKorea from '@/assets/brand/crest-korea.webp'
 import crestUnitedKingdom from '@/assets/brand/crest-united-kingdom.webp'
 import crestUnitedStates from '@/assets/brand/crest-united-states.webp'
+import korea from './data/branches/korea.json'
+import unitedKingdom from './data/branches/united-kingdom.json'
+import unitedStates from './data/branches/united-states.json'
 
 export const site = {
-  /** Total IES membership, as given by the Foundation in December 2026. */
-  members: 1253,
   name: 'IES Global Foundation',
   shortName: 'IES',
   /** Confirmed contact address — published on ie-society.com and used by the contact form. */
@@ -26,84 +27,80 @@ export const site = {
 
 export type BranchId = 'korea' | 'united-states' | 'united-kingdom'
 
-export interface Branch {
-  id: BranchId
+/** What each file in `src/content/data/branches/` holds; edited at /admin. */
+interface BranchFile {
   name: string
   country: string
-  /** As it reads in a sentence: "in the United Kingdom". */
-  inCountry: string
   /** The year on the branch's own crest. */
   established: string
-  crest: string
+  /** One sentence. */
   summary: string
-  linkLabel: string
-  href: string
-  domain: string
+  /** A short paragraph: what the branch is and what it has done. */
+  intro: string
+  website: string
+  websiteLabel: string
   /** Instagram handle, without the @. */
   instagram?: string
-  /** Position on the world map (assets/brand/world.svg, 1128 × 420). */
-  map: { x: number; y: number }
+  /** The branch's own membership form. Without one, the Join page takes the application. */
+  applicationUrl?: string
 }
+
+export interface Branch extends BranchFile {
+  id: BranchId
+  /** As it reads in a sentence: "in the United Kingdom". */
+  inCountry: string
+  crest: string
+  domain: string
+  /** On the map (lib/atlas.ts): the pin, and the area to show when it is chosen. */
+  map: { x: number; y: number; view: { x: number; y: number; w: number; h: number } }
+}
+
+const branch = (id: BranchId, file: BranchFile, rest: Pick<Branch, 'inCountry' | 'crest' | 'map'>): Branch => ({
+  ...file,
+  ...rest,
+  id,
+  domain: new URL(file.website).hostname,
+})
 
 /**
  * National branches, presented as equals. Everything on the site that lists,
  * counts, or maps the branches reads from here.
  */
 export const branches: Branch[] = [
-  {
-    id: 'korea',
-    name: 'IES Korea',
-    country: 'South Korea',
+  branch('korea', korea, {
     inCountry: 'South Korea',
-    established: '2023',
     crest: crestKorea,
-    summary: 'Student-led programs, events, and school chapters in Korea, where IES began.',
-    linkLabel: 'Visit ie-society.com',
-    href: 'https://ie-society.com/',
-    domain: 'ie-society.com',
-    instagram: 'ies.kr',
-    map: { x: 1028, y: 182 },
-  },
-  {
-    id: 'united-states',
-    name: 'IES United States',
-    country: 'United States',
+    map: { x: 1028, y: 182, view: { x: 994, y: 152, w: 74, h: 70 } },
+  }),
+  branch('united-states', unitedStates, {
     inCountry: 'the United States',
-    established: '2026',
     crest: crestUnitedStates,
-    summary: 'Student-led programs, events, and school chapters in the United States.',
-    linkLabel: 'Visit iesusa.space',
-    href: 'https://iesusa.space/',
-    domain: 'iesusa.space',
-    instagram: 'ies.us',
-    map: { x: 212, y: 175 },
-  },
-  {
-    id: 'united-kingdom',
-    name: 'IES United Kingdom',
-    country: 'United Kingdom',
+    map: { x: 212, y: 175, view: { x: 4, y: 104, w: 262, h: 160 } },
+  }),
+  branch('united-kingdom', unitedKingdom, {
     inCountry: 'the United Kingdom',
-    established: '2026',
     crest: crestUnitedKingdom,
-    summary: 'Connecting students in the UK through ethics, education, leadership, and civic engagement.',
-    linkLabel: 'Visit the IES UK website',
-    href: 'https://iesunitedkingdom.lovable.app/',
-    domain: 'iesunitedkingdom.lovable.app',
-    map: { x: 520, y: 112 },
-  },
+    map: { x: 520, y: 112, view: { x: 464, y: 60, w: 94, h: 76 } },
+  }),
 ]
 
 export const instagramUrl = (handle: string) => `https://www.instagram.com/${handle}/`
 
 export const branchById = (id: string | undefined) => branches.find((b) => b.id === id)
 
-/** The in-page anchors. `id` is the section's element id on the home page. */
+/** The in-page anchors in the header. `id` is the section's element id on the home page. */
 export const sectionNav = [
   { id: 'purpose', label: 'About' },
   { id: 'branches', label: 'Branches' },
-  { id: 'work', label: 'Our work' },
+  { id: 'impact', label: 'Impact' },
   { id: 'council', label: 'Leadership' },
-  { id: 'how-we-work', label: 'How we work' },
+] as const
+
+/** Pages in the header, after the anchors. */
+export const pageNav = [
+  { to: '/news', label: 'News' },
+  { to: '/events', label: 'Events' },
+  { to: '/gallery', label: 'Gallery' },
 ] as const
 
 export const legalNav = [

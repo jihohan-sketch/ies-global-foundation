@@ -3,22 +3,6 @@ export function cx(...parts: (string | false | null | undefined)[]): string {
   return parts.filter(Boolean).join(' ')
 }
 
-/** "2026-06-18" → "18 June 2026" */
-export function formatDate(iso: string): string {
-  const date = new Date(`${iso}T00:00:00`)
-  if (Number.isNaN(date.getTime())) return iso
-  return new Intl.DateTimeFormat('en-GB', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  }).format(date)
-}
-
-/** Compact display for large statistics: 736000 → "736,000" */
-export function formatNumber(value: number): string {
-  return new Intl.NumberFormat('en-US').format(Math.round(value))
-}
-
 /** Initials used for the leadership monogram fallback. */
 export function initials(name: string): string {
   const parts = name.trim().split(/\s+/)

@@ -29,6 +29,15 @@ function siteOrigin(): Plugin {
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss(), siteOrigin(), imagetools()],
+  build: {
+    rolldownOptions: {
+      // The public site, and the content editor at /admin (src/admin).
+      input: {
+        main: path.resolve(__dirname, 'index.html'),
+        admin: path.resolve(__dirname, 'admin/index.html'),
+      },
+    },
+  },
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),

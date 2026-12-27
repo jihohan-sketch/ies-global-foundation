@@ -1,0 +1,50 @@
+{
+  "title": "Service with Nanoom Korea",
+  "branch": "korea",
+  "theme": "service",
+  "date": "2025-01-11",
+  "ongoing": true,
+  "summary": "A standing partnership with Nanoom Korea covering service visits and the funding of education scholarships.",
+  "photos": [
+    {
+      "src": "/activities/nanoom-korea-partnership/meeting.jpg",
+      "alt": "IES students seated around a meeting table with a Nanoom Korea representative speaking, the walls behind him covered with photographs of the organization's work."
+    },
+    {
+      "src": "/activities/nanoom-korea-partnership/visit.jpg",
+      "alt": "An IES volunteer in a Nanoom Korea vest assisting an elderly resident during a home visit."
+    },
+    {
+      "src": "/activities/nanoom-korea-partnership/handover.jpg",
+      "alt": "An IES volunteer in a Nanoom Korea vest washing up during a kitchen service shift."
+    },
+    {
+      "src": "/activities/nanoom-korea-partnership/home-visit.jpg",
+      "alt": "IES volunteers seated on the floor with residents during a home visit."
+    },
+    {
+      "src": "/activities/nanoom-korea-partnership/outdoor.jpg",
+      "alt": "Volunteers in protective aprons gathered outdoors in winter."
+    },
+    {
+      "src": "/activities/nanoom-korea-partnership/loading.jpg",
+      "alt": "Volunteers handling a stack of coal briquettes during an outdoor winter delivery."
+    },
+    {
+      "src": "/activities/nanoom-korea-partnership/serving.jpg",
+      "alt": "Volunteers plating and serving food."
+    },
+    {
+      "src": "/activities/nanoom-korea-partnership/team.jpg",
+      "alt": "IES volunteers in Nanoom Korea vests photographed together."
+    },
+    {
+      "src": "/activities/nanoom-korea-partnership/crates.jpg",
+      "alt": "Volunteers beside stacked coal briquettes during an outdoor winter delivery."
+    },
+    {
+      "src": "/activities/nanoom-korea-partnership/kitchen.jpg",
+      "alt": "An IES volunteer working at the kitchen counter during a service shift."
+    }
+  ]
+}

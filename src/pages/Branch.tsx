@@ -1,14 +1,17 @@
 import { useCallback, useState } from 'react'
 import { useParams } from 'react-router-dom'
+import { EventRow, UpcomingEvent } from '@/components/events/EventRow'
 import { MediaWall } from '@/components/gallery/MediaWall'
 import { PersonCard } from '@/components/home/PersonCard'
 import { Lightbox } from '@/components/motion/Lightbox'
 import { SplitWords } from '@/components/motion/SplitWords'
 import { TransitionLink } from '@/components/motion/TransitionLink'
+import { StoryTile } from '@/components/news/StoryTile'
 import { BranchNotice } from '@/components/ui/BranchNotice'
-import { eventMedia, eventsByBranch, photoItem } from '@/content/events'
+import { eventMedia, eventsByBranch, photoItem, upcomingEvents } from '@/content/events'
 import { branchRepresentatives } from '@/content/leadership'
-import { branchById, branches, instagramUrl, site, type Branch as BranchData } from '@/content/site'
+import { storiesByBranch } from '@/content/news'
+import { branchById, branches, instagramUrl, type Branch as BranchData } from '@/content/site'
 import { useSeo } from '@/lib/seo'
 import { cx } from '@/lib/utils'
 import NotFound from './NotFound'
@@ -46,6 +49,9 @@ function BranchView({ branch }: { branch: BranchData }) {
 
   const leaders = branchRepresentatives.filter((p) => p.branch === branch.id)
   const events = eventsByBranch(branch.id)
+  const upcoming = upcomingEvents(events)
+  const rest = events.filter((e) => !upcoming.includes(e))
+  const stories = storiesByBranch(branch.id)
   const media = events.flatMap((e) => eventMedia(e))
   // A few recent photographs, two from each of the latest events.
   const recent = events.slice(0, 4).flatMap((e) => e.photos.slice(0, 2).map((p) => photoItem(e, p)))
@@ -64,15 +70,15 @@ function BranchView({ branch }: { branch: BranchData }) {
               step={70}
               className="text-display mt-4 max-w-[12ch] text-paper"
             />
-            <p className="hero-line hero-line-late text-lead mt-6 max-w-[34rem] text-mist">{branch.summary}</p>
+            <p className="hero-line hero-line-late text-lead mt-6 max-w-[34rem] text-mist">{branch.intro}</p>
             <div className="hero-line hero-line-late mt-9 flex flex-wrap gap-3">
-              <a href={branch.href} target="_blank" rel="noopener noreferrer" className="btn btn-gold">
-                <span className="btn-label">{branch.linkLabel}</span>
+              <TransitionLink to={`/join?country=${branch.id}#apply`} className="btn btn-gold">
+                <span className="btn-label">Join {branch.name}</span>
+              </TransitionLink>
+              <a href={branch.website} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
+                <span className="btn-label">{branch.websiteLabel}</span>
                 <span className="sr-only"> (opens in a new tab)</span>
               </a>
-              <TransitionLink to="/contact?topic=branch" className="btn btn-ghost">
-                <span className="btn-label">Contact the Foundation</span>
-              </TransitionLink>
             </div>
           </div>
           <img
@@ -102,35 +108,53 @@ function BranchView({ branch }: { branch: BranchData }) {
           )}
         </section>
 
-        <section aria-labelledby="branch-events">
-          <h2 id="branch-events" className="text-h2 text-navy">
-            Activities
-          </h2>
-          {events.length > 0 ? (
-            <ul className="mt-8 border-t">
-              {events.map((e) => (
-                <li key={e.id}>
-                  {e.photos.length > 0 ? (
-                    <TransitionLink to={`/gallery?branch=${branch.id}#${e.id}`} className="event-row">
-                      <span className="text-[0.9375rem] text-slate">{e.dateLabel}</span>
-                      <span className="font-serif text-[1.375rem] leading-tight text-navy">{e.title}</span>
-                      <span aria-hidden className="event-go">
-                        →
-                      </span>
-                    </TransitionLink>
-                  ) : (
-                    <div className="event-row">
-                      <span className="text-[0.9375rem] text-slate">{e.dateLabel}</span>
-                      <span className="font-serif text-[1.375rem] leading-tight text-navy">{e.title}</span>
-                    </div>
-                  )}
-                </li>
+        {stories.length > 0 && (
+          <section aria-labelledby="branch-news">
+            <div className="flex flex-wrap items-baseline justify-between gap-4">
+              <h2 id="branch-news" className="text-h2 text-navy">
+                News
+              </h2>
+              <TransitionLink to={`/news?branch=${branch.id}`} className="link font-medium text-navy">
+                All news from {branch.name}
+              </TransitionLink>
+            </div>
+            <ul className="stories !mt-8 !border-t-0 !pt-0">
+              {stories.slice(0, 3).map((s, i) => (
+                <StoryTile key={s.slug} story={s} index={i} level="h3" />
               ))}
             </ul>
-          ) : (
+          </section>
+        )}
+
+        <section aria-labelledby="branch-events">
+          <div className="flex flex-wrap items-baseline justify-between gap-4">
+            <h2 id="branch-events" className="text-h2 text-navy">
+              Events and programs
+            </h2>
+            {events.length > 0 && (
+              <TransitionLink to={`/events?branch=${branch.id}`} className="link font-medium text-navy">
+                Open the calendar
+              </TransitionLink>
+            )}
+          </div>
+          {upcoming.length > 0 && (
+            <ul className="mt-8 border-t border-[var(--rule-strong)]">
+              {upcoming.map((e) => (
+                <UpcomingEvent key={e.id} event={e} />
+              ))}
+            </ul>
+          )}
+          {rest.length > 0 && (
+            <ul className="mt-8 border-t">
+              {rest.map((e) => (
+                <EventRow key={e.id} event={e} />
+              ))}
+            </ul>
+          )}
+          {events.length === 0 && (
             <div className="mt-8">
               <BranchNotice branch={branch}>
-                {`Activities and photographs from ${branch.name} will appear here as the branch publishes them.`}
+                {`Events and photographs from ${branch.name} will appear here as the branch publishes them.`}
               </BranchNotice>
             </div>
           )}
@@ -150,33 +174,22 @@ function BranchView({ branch }: { branch: BranchData }) {
           </section>
         )}
 
-        <p className="border-t pt-8 text-ink-soft">
-          Studying in {branch.inCountry} and want to take part? Start with{' '}
-          <a href={branch.href} target="_blank" rel="noopener noreferrer" className="link text-navy">
-            {branch.name}
-            <span className="sr-only"> (opens in a new tab)</span>
-          </a>
-          {branch.instagram && (
-            <>
-              , follow{' '}
-              <a
-                href={instagramUrl(branch.instagram)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="link text-navy"
-              >
-                @{branch.instagram}
+        <div className="flex flex-wrap items-center justify-between gap-x-10 gap-y-6 border-t border-[var(--rule-strong)] pt-10">
+          <p className="max-w-[26ch] font-serif text-[clamp(1.75rem,3vw,2.75rem)] leading-[1.08] text-navy">
+            Studying in {branch.inCountry}? Come and take part.
+          </p>
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+            <TransitionLink to={`/join?country=${branch.id}#apply`} className="btn btn-navy">
+              <span className="btn-label">Join {branch.name}</span>
+            </TransitionLink>
+            {branch.instagram && (
+              <a href={instagramUrl(branch.instagram)} target="_blank" rel="noopener noreferrer" className="link font-medium text-navy">
+                @{branch.instagram} on Instagram
                 <span className="sr-only"> (opens in a new tab)</span>
-              </a>{' '}
-              on Instagram
-            </>
-          )}
-          , or write to{' '}
-          <a href={`mailto:${site.email}`} className="link text-navy">
-            {site.email}
-          </a>
-          .
-        </p>
+              </a>
+            )}
+          </div>
+        </div>
       </div>
       <Lightbox items={recent} index={open} onChange={setOpen} onClose={close} />
     </>

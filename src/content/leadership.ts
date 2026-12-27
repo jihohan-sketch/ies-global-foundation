@@ -1,7 +1,8 @@
 /**
- * LEADERSHIP DATA — the one file to edit when people change.
+ * LEADERSHIP — everyone who appears on the site.
  *
- * Every person who appears anywhere on the site is a record here. A record
+ * Each person is one file in `src/content/data/leadership/`, edited at /admin or
+ * by hand. The file name is their id and address: /leadership/<id>. A record
  * renders only when `approved` is true, and each field renders only when it is
  * filled in. Leave a field empty rather than guessing: the layout is complete
  * without it.
@@ -69,129 +70,16 @@ export interface LeadershipProfile {
   approved: boolean
 }
 
-export const leadership: LeadershipProfile[] = [
-  /* ---------------------------- IES Leadership Council (first formation) */
-  {
-    id: 'joseph-hahmmin-kang',
-    name: 'Joseph Hahmmin Kang',
-    photo: '/leadership/joseph-hahmmin-kang.jpg',
-    currentRole: 'Director of Global Operations, IES Global Foundation',
-    formerRoles: [
-      { role: 'Co-President, then 2nd President', organization: 'IES', years: '2023–2026' },
-      { role: 'Co-founder', organization: 'IES', years: '2023' },
-    ],
-    contribution: 'Coordinates the work that runs between the national branches.',
-    branch: 'foundation',
-    category: 'council-active',
-    membershipStatus: 'confirmed',
-    order: 1,
-    approved: true,
-  },
-  {
-    id: 'jaesuh-joshua-shin',
-    name: 'Jaesuh Joshua Shin',
-    photo: '/leadership/jaesuh-joshua-shin.jpg',
-    formerRoles: [
-      { role: 'Co-President, then 1st President', organization: 'IES' },
-      { role: 'Co-founder', organization: 'IES', years: '2023' },
-    ],
-    branch: 'foundation',
-    category: 'council-active',
-    membershipStatus: 'confirmed',
-    order: 2,
-    approved: true,
-  },
+const files = import.meta.glob<Omit<LeadershipProfile, 'id'>>('./data/leadership/*.json', {
+  eager: true,
+  import: 'default',
+})
 
-  /* ------------------------------------------- Current branch presidents */
-  {
-    id: 'ryan-cha',
-    name: 'Ryan Jimyung Cha',
-    photo: '/leadership/ryan-cha.jpg',
-    currentRole: 'President, IES Korea',
-    formerRoles: [],
-    branch: 'korea',
-    category: 'branch-representative',
-    membershipStatus: 'confirmed',
-    order: 1,
-    approved: true,
-  },
-  {
-    id: 'aden-lee',
-    name: 'Aden Lee',
-    photo: '/leadership/aden-lee.jpg',
-    currentRole: 'Co-President, Internal Operations, IES United States',
-    formerRoles: [],
-    branch: 'united-states',
-    category: 'branch-representative',
-    membershipStatus: 'confirmed',
-    order: 2,
-    approved: true,
-  },
-  {
-    id: 'onew-choi',
-    name: 'Onew Choi',
-    photo: '/leadership/onew-choi.jpg',
-    currentRole: 'Co-President, External Operations, IES United States',
-    formerRoles: [],
-    branch: 'united-states',
-    category: 'branch-representative',
-    membershipStatus: 'confirmed',
-    order: 3,
-    approved: true,
-  },
-  {
-    // Name, title, and portrait as published on iesunitedkingdom.lovable.app.
-    id: 'jimin-lee',
-    name: 'Jimin Lee',
-    photo: '/leadership/jimin-lee.jpg',
-    currentRole: 'President, IES United Kingdom',
-    formerRoles: [],
-    branch: 'united-kingdom',
-    category: 'branch-representative',
-    membershipStatus: 'confirmed',
-    order: 4,
-    approved: true,
-  },
-
-  {
-    id: 'sean-han',
-    name: 'Sean Han',
-    photo: '/leadership/sean-han.jpg',
-    currentRole: 'President and Director of Global Marketing, IES Global Foundation',
-    formerRoles: [],
-    branch: 'foundation',
-    category: 'council-active',
-    membershipStatus: 'confirmed',
-    order: 3,
-    approved: true,
-  },
-  {
-    id: 'yura-shin',
-    name: 'Yura Shin',
-    photo: '/leadership/yura-shin.jpg',
-    currentRole: 'Director of Global Outreach, IES Global Foundation',
-    formerRoles: [],
-    branch: 'foundation',
-    category: 'council-active',
-    membershipStatus: 'confirmed',
-    order: 4,
-    approved: true,
-  },
-
-  /* ---------------------------------------- Executive Leadership Team */
-  {
-    id: 'yuchan-park',
-    name: 'Yuchan Park',
-    photo: '/leadership/yuchan-park.jpg',
-    currentRole: 'Director of Technology, IES Global Foundation',
-    formerRoles: [],
-    branch: 'foundation',
-    category: 'executive',
-    membershipStatus: 'confirmed',
-    order: 1,
-    approved: true,
-  },
-]
+export const leadership: LeadershipProfile[] = Object.entries(files).map(([path, p]) => ({
+  ...p,
+  formerRoles: p.formerRoles ?? [],
+  id: path.split('/').pop()!.replace('.json', ''),
+}))
 
 /** "Co-President, IES · 2023–2026" — years only when verified. */
 export const formatService = (s: ServiceRecord) =>

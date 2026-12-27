@@ -1,0 +1,71 @@
+{
+  "asOf": "2026-12",
+  "metrics": [
+    {
+      "id": "members",
+      "label": "Members",
+      "note": "Students across Korea, the United States, and the United Kingdom.",
+      "source": "manual",
+      "value": 1253,
+      "link": "/join",
+      "published": true
+    },
+    {
+      "id": "countries",
+      "label": "Countries",
+      "note": "Each with its own student-led national branch.",
+      "source": "branches",
+      "link": "/#branches",
+      "published": true
+    },
+    {
+      "id": "projects",
+      "label": "Projects and initiatives",
+      "note": "Forums, service, and public engagement since January 2025, each one on record.",
+      "source": "events",
+      "link": "/events",
+      "published": true
+    },
+    {
+      "id": "forums",
+      "label": "Ethics Forums",
+      "note": "On bioethics, technology, military leadership, and the environment.",
+      "source": "forums",
+      "link": "/events?theme=forum",
+      "published": true
+    },
+    {
+      "id": "signatures",
+      "label": "Petition signatures",
+      "note": "Given to a National Assembly petition on children and generative AI, 2025.",
+      "source": "manual",
+      "value": 514,
+      "link": "/events/national-assembly-petition",
+      "published": true
+    },
+    {
+      "id": "scholarship",
+      "label": "Scholarship funded",
+      "note": "For the education of disadvantaged students, with Nanoom Korea, 2025.",
+      "source": "manual",
+      "value": 1000000,
+      "prefix": "₩",
+      "link": "/events/nanoom-korea-scholarship",
+      "published": true
+    },
+    {
+      "id": "chapters",
+      "label": "School chapters",
+      "note": "Student-led chapters in schools.",
+      "source": "manual",
+      "published": false
+    },
+    {
+      "id": "schools",
+      "label": "Participating schools",
+      "note": "Schools with IES members.",
+      "source": "manual",
+      "published": false
+    }
+  ]
+}

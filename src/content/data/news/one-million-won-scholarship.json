@@ -1,0 +1,28 @@
+{
+  "title": "Students fund a ₩1,000,000 scholarship",
+  "date": "2025-08-14",
+  "category": "Community initiative",
+  "branches": [
+    "korea"
+  ],
+  "summary": "IES paid for the scholarship in full and presented it with Nanoom Korea at Saint Paul Preparatory Seoul.",
+  "cover": {
+    "src": "/activities/nanoom-korea-scholarship/presentation.jpg",
+    "alt": "IES students and a Nanoom Korea representative holding the scholarship banner, dated 2025.08.14."
+  },
+  "body": "IES has funded a ₩1,000,000 scholarship for the education of disadvantaged students. It was presented with Nanoom Korea over two days, August 13 and 14, 2025, at Saint Paul Preparatory Seoul.\n\nIt is part of a [standing partnership](/events/nanoom-korea-partnership) that began in January 2025. IES volunteers also join Nanoom Korea on home visits, in the kitchen, and on winter deliveries.",
+  "photos": [
+    {
+      "src": "/activities/nanoom-korea-scholarship/ceremony.jpg",
+      "alt": "An IES student speaking at a lectern in front of a screen showing the scholarship presentation title."
+    },
+    {
+      "src": "/activities/nanoom-korea-scholarship/group.jpg",
+      "alt": "Students and Nanoom Korea representatives with the scholarship banner in the gymnasium."
+    }
+  ],
+  "relatedEvents": [
+    "nanoom-korea-scholarship",
+    "nanoom-korea-partnership"
+  ]
+}

@@ -10,8 +10,8 @@ export function BranchNotice({ branch, children }: { branch: Branch; children: s
       <img src={branch.crest} alt="" width={112} height={112} loading="lazy" className="h-28 w-28 shrink-0" />
       <div>
         <p className="max-w-[34rem] font-serif text-[1.625rem] leading-snug text-navy">{children}</p>
-        <a href={branch.href} target="_blank" rel="noopener noreferrer" className="link mt-4 inline-block font-medium text-navy">
-          {branch.linkLabel}
+        <a href={branch.website} target="_blank" rel="noopener noreferrer" className="link mt-4 inline-block font-medium text-navy">
+          {branch.websiteLabel}
           <span className="sr-only"> (opens in a new tab)</span>
         </a>
       </div>

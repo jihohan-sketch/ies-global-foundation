@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import { ReactiveWord } from '@/components/motion/ReactiveWord'
 import { TransitionLink } from '@/components/motion/TransitionLink'
-import { branches, instagramUrl, legalNav, site } from '@/content/site'
+import { branches, instagramUrl, legalNav, pageNav, site } from '@/content/site'
 import { useMotionOK, useScrollProgress } from '@/lib/motion'
 import { replayOpening } from './Intro'
 import { Logo } from './Logo'
@@ -31,12 +31,25 @@ export function Footer() {
       data-ground="dark"
       className="relative z-0 overflow-hidden bg-navy-700 text-mist md:sticky md:bottom-0"
     >
-      <div className="container-page grid gap-10 pt-20 pb-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr] lg:gap-12">
+      <div className="container-page grid gap-10 pt-20 pb-10 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1fr_1fr] lg:gap-12">
         <div>
           <Logo variant="light" />
           <p className="mt-6 max-w-[22rem] text-[0.9375rem]">
             Connecting the IES branches in Korea, the United States, and the United Kingdom.
           </p>
+        </div>
+
+        <div>
+          <h2 className="eyebrow">Explore</h2>
+          <ul className="mt-4 space-y-2 text-[0.9375rem]">
+            {[...pageNav, { to: '/#impact', label: 'Impact' }, { to: '/#how-we-work', label: 'How we work' }, { to: '/join', label: 'Join IES' }].map((item) => (
+              <li key={item.to}>
+                <TransitionLink to={item.to} className="link">
+                  {item.label}
+                </TransitionLink>
+              </li>
+            ))}
+          </ul>
         </div>
 
         <div>
@@ -50,11 +63,6 @@ export function Footer() {
             <li>
               <TransitionLink to="/contact" className="link">
                 Contact form
-              </TransitionLink>
-            </li>
-            <li>
-              <TransitionLink to="/gallery" className="link">
-                Gallery
               </TransitionLink>
             </li>
             {site.instagram.map((handle) => (

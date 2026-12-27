@@ -80,7 +80,9 @@ Yura Shin. Yuchan Park and future officers go in the Executive Leadership Team
 ## Events and photographs
 
 - [ ] **Environmental Ethics Forum date.** Shown as *March 2026*: the previous
-      site said March 14, its films were published March 28.
+      site said March 14, its films were published March 28. The banner in the
+      group photograph reads “2026.03.14 (Sat) 4:00 PM”, so March 14 looks right.
+      Confirm, then set the date at `/admin`.
 - [ ] **ROK–US Cherry Blossom Ball** has no recorded date and is listed undated.
 - [ ] **Children's center photographs.** Those in which young children can be
       recognized are not used (files remain in `src/assets/activities/`). Add
@@ -93,14 +95,43 @@ Yura Shin. Yuchan Park and future officers go in the Executive Leadership Team
 
 ## Membership
 
-- [x] **1,253 members** (home page, `site.members` in `src/content/site.ts`).
+- [x] **1,253 members** (`src/content/data/impact.json`, or Impact figures at `/admin`).
       The total across all three countries, confirmed by the team in December
       2026. Update it as membership changes.
 
+- [ ] **Schools and chapters are not shown.** The sources disagree: ie-society.com
+      says 1,500+ members, 52+ schools, and 23+ chapters; the US form and UK site
+      say 1,200+, 42+, and 23+. Agree on figures, then enter them at `/admin` and
+      mark them verified.
+
+## News and stories (shown since December 2026)
+
+- [ ] **All nine stories were drafted for this site** from existing records, the
+      photographs, ie-society.com, and iesusa.space. Have someone who was there
+      read each one. Dates are when the news happened, not when it was written.
+- [ ] **US stories** (The Walker School, Lawrenceville, the YMUN Korea fair) rest on
+      iesusa.space alone, including 30+ members and 123 sign-ups.
+- [ ] **Ray Roh** is a Co-President on iesusa.space but is not in our leadership
+      list. Add with their approval, or correct the branch site.
+- [ ] **UK website.** Its events and partners look like template text, so nothing
+      was taken from it. The site still links there; have the branch check it.
+- The news on the previous version of this site was sample text and was not reused.
+
+## Join page (shown since December 2026)
+
+- [ ] **Mission and vision**: “Turn dialogue into service.” and “Student-led
+      chapters in every country IES reaches, each running its own programming to one
+      shared standard.” Both come from the previous site. Confirm.
+- [ ] **What to expect**: free, no prerequisite (from the branches' own sign-up
+      forms). No certificates, hours, or positions are promised. Confirm.
+- [ ] **Google Forms** for Korea and the United States opened when checked. Confirm
+      that someone reads the responses. The UK has none, so its applicants use
+      the form on the Join page.
+
 ## Instagram
 
-- [ ] **@ies.us** is linked as the US branch's account. The team gave the name,
-      but it could not be opened to check. Open the link before publishing.
+- [ ] **@ies.us** is linked as the US branch's account, as the team gave it, but
+      iesusa.space links to **@ies.usa**. Check which is right.
 - [ ] **@iesnational**, **@intethicsociety**, and **@ies.kr** are official,
       per the team. The first two are shown as the Foundation's, in the footer.
 
@@ -111,7 +142,7 @@ Yura Shin. Yuchan Park and future officers go in the Executive Leadership Team
       iesusa.space uses a different address in its footer. Confirm this is the
       right public contact for the Foundation.
 - [ ] **Policy pages.** These are the existing drafts, unchanged except for
-      removing references to an application form this site no longer has. They
+      describing the Join form and the branches' Google Forms. They
       still say "To be confirmed at launch" as the review date and haven't been
       legally reviewed.
 - [ ] **Redirects.** Retired routes redirect temporarily (`permanent: false` in

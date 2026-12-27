@@ -36,7 +36,7 @@ const entries: Entry[] = [
         title: e.title,
         photo: photo === undefined ? undefined : e.photos[photo],
         body: photo === undefined ? e.summary : undefined,
-        href: e.photos.length ? `/gallery#${id}` : undefined,
+        href: `/events/${id}`,
       },
     ]
   }),

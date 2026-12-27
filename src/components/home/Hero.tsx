@@ -5,22 +5,13 @@ import { Magnetic } from '@/components/motion/Magnetic'
 import { Odometer } from '@/components/motion/Odometer'
 import { TransitionLink } from '@/components/motion/TransitionLink'
 import { SplitWords } from '@/components/motion/SplitWords'
-import { events, eventsByTheme } from '@/content/events'
 import { hero } from '@/content/home'
-import { branches, site } from '@/content/site'
+import { metrics } from '@/content/impact'
 import { SIZES, image } from '@/lib/images'
 import { useFinePointer, useMotionOK, useScrollProgress } from '@/lib/motion'
 
-/**
- * Membership is set in site.ts; the rest are counted from the site's own
- * content. Each one leads to what it describes.
- */
-const facts = [
-  { value: site.members.toLocaleString('en-US'), label: 'Members', to: '/#purpose' },
-  { value: String(branches.length), label: 'National branches', to: '/#branches' },
-  { value: String(eventsByTheme('forum').length), label: 'Ethics Forums held', to: '/#work' },
-  { value: String(events.length), label: 'Activities on record', to: '/gallery' },
-]
+/** The first four published figures (content/impact.ts), leading to the rest. */
+const facts = metrics.slice(0, 4)
 
 export function Hero() {
   const section = useRef<HTMLElement>(null)
@@ -123,14 +114,14 @@ export function Hero() {
           <p className="hero-line hero-line-late text-lead mt-7 max-w-[34rem] text-mist">{hero.body}</p>
           <div className="hero-line hero-line-late mt-10 flex flex-wrap items-center gap-3">
             <Magnetic>
-              <Link to={{ pathname: '/', hash: hero.primary.anchor }} className="btn btn-gold">
+              <TransitionLink to={hero.primary.to} className="btn btn-gold">
                 <span className="btn-label">{hero.primary.label}</span>
-              </Link>
+              </TransitionLink>
             </Magnetic>
             <Magnetic>
-              <Link to={{ pathname: '/', hash: hero.secondary.anchor }} className="btn btn-ghost">
+              <TransitionLink to={hero.secondary.to} className="btn btn-ghost">
                 <span className="btn-label">{hero.secondary.label}</span>
-              </Link>
+              </TransitionLink>
             </Magnetic>
           </div>
         </div>
@@ -160,10 +151,10 @@ export function Hero() {
         <div className="container-page flex flex-wrap items-end justify-between gap-y-6 py-8">
           <ul className="grid w-full grid-cols-2 gap-x-6 gap-y-6 lg:w-auto lg:grid-cols-4 lg:gap-x-6">
             {facts.map((f) => (
-              <li key={f.label}>
-                <TransitionLink to={f.to} className="stat">
+              <li key={f.id}>
+                <TransitionLink to={f.id === 'members' ? '/#impact' : (f.link ?? '/#impact')} className="stat">
                   <span className="block font-serif text-[2.75rem] leading-none text-gold">
-                    <Odometer value={f.value} />
+                    <Odometer value={f.display} />
                   </span>
                   <span className="mt-2 block text-[0.9375rem] text-mist">
                     {f.label} <span aria-hidden className="stat-go">→</span>

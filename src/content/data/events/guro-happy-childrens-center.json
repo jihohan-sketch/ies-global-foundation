@@ -1,0 +1,15 @@
+{
+  "title": "Guro Happy Children’s Center",
+  "branch": "korea",
+  "theme": "service",
+  "date": "2025-09",
+  "ongoing": true,
+  "location": "Guro-gu, Seoul",
+  "summary": "A standing volunteer partnership with a children’s center serving multicultural families in Guro-gu, running lessons and activity sessions.",
+  "photos": [
+    {
+      "src": "/activities/guro-happy-childrens-center/lesson.jpg",
+      "alt": "An IES volunteer teaching at a whiteboard while around ten children sit on the floor of the center watching."
+    }
+  ]
+}

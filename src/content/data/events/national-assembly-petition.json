@@ -1,0 +1,46 @@
+{
+  "title": "National Assembly Petition",
+  "branch": "korea",
+  "theme": "engagement",
+  "date": "2025-11-06",
+  "endDate": "2025-12-06",
+  "location": "National Assembly of the Republic of Korea",
+  "summary": "A formal petition to the National Assembly on the regulation of generative AI use by children under twelve, open for consent for thirty days.",
+  "photos": [
+    {
+      "src": "/activities/national-assembly-petition/petition.jpg",
+      "alt": "The National Assembly petition record, showing the title “Petition regarding regulation of the use of generative AI by children under 12 years of age”, a consent period of 2025-11-06 to 2025-12-06, and 514 individuals."
+    },
+    {
+      "src": "/activities/national-assembly-petition/assembly.jpg",
+      "alt": "The briefing room podium of the National Assembly of the Republic of Korea, flanked by the national flag and the Assembly standard."
+    }
+  ],
+  "videos": [
+    {
+      "youtubeId": "GQd7elEWRvs",
+      "title": "한국은 왜 아직 ‘아동 AI 보호법’이 없을까?",
+      "date": "2025-11-08"
+    },
+    {
+      "youtubeId": "aVx4cMYKgJo",
+      "title": "왜 지금 우리가 나서야 하는가",
+      "date": "2025-11-13"
+    },
+    {
+      "youtubeId": "UMKGSFwT6pk",
+      "title": "AI는 아이들의 친구가 아닙니다",
+      "date": "2025-11-13"
+    },
+    {
+      "youtubeId": "Va6n96n3Nzo",
+      "title": "AI는 아이들의 뇌를 어떻게 바꾸는가",
+      "date": "2025-11-13"
+    },
+    {
+      "youtubeId": "NYinuX-zMKQ",
+      "title": "이건 기술의 문제가 아니라, 사회의 책임입니다",
+      "date": "2025-11-13"
+    }
+  ]
+}

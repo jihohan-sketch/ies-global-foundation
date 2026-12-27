@@ -2,13 +2,13 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProp
 import { Link, useLocation } from 'react-router-dom'
 import { Magnetic } from '@/components/motion/Magnetic'
 import { TransitionLink } from '@/components/motion/TransitionLink'
-import { branches, sectionNav } from '@/content/site'
+import { branches, pageNav, sectionNav } from '@/content/site'
 import { onFrame } from '@/lib/motion'
 import { cx } from '@/lib/utils'
 import { Logo } from './Logo'
 
-/** Warm the lazily loaded contact page before the click lands. */
-const preloadContact = () => void import('@/pages/Contact')
+/** Warm the lazily loaded Join page before the click lands. */
+const preloadJoin = () => void import('@/pages/Join')
 
 /**
  * Which home-page section is in view: the last one whose top has passed a
@@ -68,11 +68,17 @@ function useIndicator(list: React.RefObject<HTMLUListElement | null>, active: st
       setStyle((s) => ({ ...s, opacity: 0 }))
       return
     }
-    setStyle({
-      opacity: 1,
-      width: link.offsetWidth,
-      transform: `translateX(${link.offsetLeft}px)`,
-    })
+    const place = () =>
+      setStyle({
+        opacity: 1,
+        width: link.offsetWidth,
+        transform: `translateX(${link.offsetLeft}px)`,
+      })
+    place()
+    // The links change width when the web font arrives or the window resizes.
+    const watch = new ResizeObserver(place)
+    watch.observe(ul)
+    return () => watch.disconnect()
   }, [list, active])
   return style
 }
@@ -128,33 +134,29 @@ function MobileMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
               <Link
                 to={{ pathname: '/', hash: item.id }}
                 onClick={onClose}
-                className="block py-1.5 font-serif text-[clamp(1.75rem,5.4svh,2.5rem)] leading-tight"
+                className="block py-1.5 font-serif text-[clamp(1.5rem,4.6svh,2.5rem)] leading-tight"
               >
                 {item.label}
               </Link>
             </li>
           ))}
-          <li className="menu-item" style={{ '--i': sectionNav.length } as CSSProperties}>
-            <TransitionLink
-              to="/gallery"
-              onClick={onClose}
-              className="block py-1.5 font-serif text-[clamp(1.75rem,5.4svh,2.5rem)] leading-tight"
-            >
-              Gallery
-            </TransitionLink>
-          </li>
-          <li className="menu-item" style={{ '--i': sectionNav.length + 1 } as CSSProperties}>
-            <TransitionLink
-              to="/contact"
-              onClick={onClose}
-              className="block py-1.5 font-serif text-[clamp(1.75rem,5.4svh,2.5rem)] leading-tight text-gold-300"
-            >
-              Contact
-            </TransitionLink>
-          </li>
+          {[...pageNav, { to: '/join', label: 'Join IES' }].map((item, i) => (
+            <li key={item.to} className="menu-item" style={{ '--i': sectionNav.length + i } as CSSProperties}>
+              <TransitionLink
+                to={item.to}
+                onClick={onClose}
+                className={cx(
+                  'block py-1.5 font-serif text-[clamp(1.5rem,4.6svh,2.5rem)] leading-tight',
+                  item.to === '/join' && 'text-gold-300',
+                )}
+              >
+                {item.label}
+              </TransitionLink>
+            </li>
+          ))}
         </ul>
       </nav>
-      <div className="menu-item mt-6 border-t pt-6 text-[0.9375rem] text-mist" style={{ '--i': 7 } as CSSProperties}>
+      <div className="menu-item mt-6 border-t pt-6 text-[0.9375rem] text-mist" style={{ '--i': 9 } as CSSProperties}>
         <p>National branches</p>
         <ul className="mt-2 flex flex-wrap gap-x-6 gap-y-2">
           {branches.map((b) => (
@@ -165,14 +167,17 @@ function MobileMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
             </li>
           ))}
         </ul>
+        <TransitionLink to="/contact" onClick={onClose} className="link mt-5 inline-block text-paper">
+          Contact the Foundation
+        </TransitionLink>
       </div>
     </div>
   )
 }
 
 /**
- * Sticky header. Desktop: section links and the gallery with a sliding marker,
- * and a contact button. Phones: the mark and a menu button that opens a full-screen menu.
+ * Sticky header. Desktop: section links and pages with a sliding marker,
+ * and the way to join. Phones: the mark and a menu button that opens a full-screen menu.
  */
 export function Header() {
   const { pathname, hash } = useLocation()
@@ -188,9 +193,7 @@ export function Header() {
     ? 'branches'
     : pathname.startsWith('/leadership/')
       ? 'council'
-      : pathname === '/gallery'
-        ? 'gallery'
-        : active
+      : (pageNav.find((p) => pathname === p.to || pathname.startsWith(`${p.to}/`))?.to ?? active)
   const indicator = useIndicator(list, here)
 
   // Close the menu on any navigation.
@@ -218,12 +221,12 @@ export function Header() {
                 {sectionNav.map((item) => {
                   const current = here === item.id
                   return (
-                    <li key={item.id} data-id={item.id} className="relative">
+                    <li key={item.id} data-id={item.id} className="relative flex">
                       <Link
                         to={{ pathname: '/', hash: item.id }}
                         aria-current={current ? (onHome ? 'location' : 'true') : undefined}
                         className={cx(
-                          'nav-link inline-block rounded-full px-3.5 py-1.5 transition-colors duration-300',
+                          'nav-link inline-flex items-center rounded-full px-3 py-1.5 transition-colors duration-300 xl:px-3.5',
                           current ? 'text-gold-300' : 'text-mist hover:text-paper',
                         )}
                       >
@@ -234,31 +237,36 @@ export function Header() {
                     </li>
                   )
                 })}
-                <li data-id="gallery" className="relative">
-                  <TransitionLink
-                    to="/gallery"
-                    aria-current={pathname === '/gallery' ? 'page' : undefined}
-                    className={cx(
-                      'nav-link inline-block rounded-full px-3.5 py-1.5 transition-colors duration-300',
-                      pathname === '/gallery' ? 'text-gold-300' : 'text-mist hover:text-paper',
-                    )}
-                  >
-                    <span className="nav-roll" data-text="Gallery">
-                      Gallery
-                    </span>
-                  </TransitionLink>
-                </li>
+                {pageNav.map((item) => {
+                  const current = here === item.to
+                  return (
+                    <li key={item.to} data-id={item.to} className="relative flex">
+                      <TransitionLink
+                        to={item.to}
+                        aria-current={current ? 'page' : undefined}
+                        className={cx(
+                          'nav-link inline-flex items-center rounded-full px-3 py-1.5 transition-colors duration-300 xl:px-3.5',
+                          current ? 'text-gold-300' : 'text-mist hover:text-paper',
+                        )}
+                      >
+                        <span className="nav-roll" data-text={item.label}>
+                          {item.label}
+                        </span>
+                      </TransitionLink>
+                    </li>
+                  )
+                })}
               </ul>
             </nav>
             <Magnetic>
               <TransitionLink
-                to="/contact"
-                onPointerEnter={preloadContact}
-                onFocus={preloadContact}
-                aria-current={pathname === '/contact' ? 'page' : undefined}
+                to="/join"
+                onPointerEnter={preloadJoin}
+                onFocus={preloadJoin}
+                aria-current={pathname === '/join' ? 'page' : undefined}
                 className="btn btn-gold px-5 py-2 text-[0.875rem]"
               >
-                <span className="btn-label">Contact</span>
+                <span className="btn-label">Join IES</span>
               </TransitionLink>
             </Magnetic>
           </div>

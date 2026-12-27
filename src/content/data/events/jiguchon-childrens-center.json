@@ -1,0 +1,23 @@
+{
+  "title": "Jiguchon Children’s Center",
+  "branch": "korea",
+  "theme": "service",
+  "date": "2025-01-11",
+  "ongoing": true,
+  "location": "Seoul",
+  "summary": "A fortnightly volunteer program at a children’s center for multicultural families, teaching Korean policy and the ethical principles behind it.",
+  "photos": [
+    {
+      "src": "/activities/jiguchon-childrens-center/classroom.jpg",
+      "alt": "Four IES volunteers presenting to children at the center, who are seated with their backs to the camera."
+    },
+    {
+      "src": "/activities/jiguchon-childrens-center/group.jpg",
+      "alt": "IES volunteers presenting beside a projected slide at the center."
+    },
+    {
+      "src": "/activities/jiguchon-childrens-center/screen.jpg",
+      "alt": "Two IES volunteers presenting a slide on road safety for children."
+    }
+  ]
+}
