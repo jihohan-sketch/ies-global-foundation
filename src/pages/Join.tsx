@@ -141,7 +141,7 @@ export default function Join() {
 
   return (
     <>
-      <header data-ground="dark" className="bg-navy text-paper">
+      <header data-ground="dark" className="join-hero bg-navy text-paper">
         <div className="container-page grid items-center gap-12 py-16 md:py-24 lg:grid-cols-[1fr_1.1fr] lg:gap-20">
           <div>
             <Heading as="h1" text={joinHero.heading} trigger="load" className="text-[clamp(4rem,10vw,8.5rem)] leading-[0.9] tracking-[-0.035em]" />

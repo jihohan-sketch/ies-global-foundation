@@ -1,132 +1,83 @@
-import { useRef } from 'react'
-import { ReactiveWord } from '@/components/motion/ReactiveWord'
 import { TransitionLink } from '@/components/motion/TransitionLink'
 import { branches, instagramUrl, legalNav, pageNav, site } from '@/content/site'
-import { useMotionOK, useScrollProgress } from '@/lib/motion'
+import { useMotionOK } from '@/lib/motion'
 import { replayOpening } from './Intro'
 import { Logo } from './Logo'
 
-/**
- * The footer sits beneath the page (sticky to the bottom, a layer down), so
- * the last section lifts off it as you reach the end. The Foundation's name
- * runs across it at full width and rises as it is uncovered.
- */
+const explore = [
+  ...pageNav,
+  { to: '/#impact', label: 'Impact' },
+  { to: '/#how-we-work', label: 'How we work' },
+  { to: '/join', label: 'Join IES' },
+]
+
 export function Footer() {
-  const ref = useRef<HTMLElement>(null)
-  const word = useRef<HTMLParagraphElement>(null)
   const motion = useMotionOK()
-
-  useScrollProgress(
-    ref,
-    (p) => {
-      const el = word.current
-      if (el) el.style.transform = `translate3d(0, ${(1 - p) * 40}%, 0)`
-    },
-    { mode: 'enter', enabled: motion },
-  )
-
   return (
-    <footer
-      ref={ref}
-      data-ground="dark"
-      className="relative z-0 overflow-hidden bg-navy-700 text-mist md:sticky md:bottom-0"
-    >
-      <div className="container-page grid gap-10 pt-20 pb-10 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1fr_1fr] lg:gap-12">
-        <div>
+    <footer data-ground="dark" className="bg-navy-700 text-mist">
+      <div className="container-page grid gap-x-10 gap-y-10 pt-16 pb-12 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1.3fr_1fr_1fr]">
+        <div className="sm:col-span-2 lg:col-span-1">
           <Logo variant="light" />
-          <p className="mt-6 max-w-[22rem] text-[0.9375rem]">
+          <p className="mt-5 max-w-[20rem] text-[0.9375rem]">
             Connecting the IES branches in Korea, the United States, and the United Kingdom.
           </p>
         </div>
-
-        <div>
-          <h2 className="eyebrow">Explore</h2>
-          <ul className="mt-4 space-y-2 text-[0.9375rem]">
-            {[...pageNav, { to: '/#impact', label: 'Impact' }, { to: '/#how-we-work', label: 'How we work' }, { to: '/join', label: 'Join IES' }].map((item) => (
-              <li key={item.to}>
-                <TransitionLink to={item.to} className="link">
-                  {item.label}
-                </TransitionLink>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div>
-          <h2 className="eyebrow">Contact</h2>
-          <ul className="mt-4 space-y-2 text-[0.9375rem]">
-            <li>
-              <a href={`mailto:${site.email}`} className="link text-paper">
-                {site.email}
+        <FooterList title="Explore">
+          {explore.map((i) => (
+            <li key={i.to}>
+              <TransitionLink to={i.to} className="foot-link">{i.label}</TransitionLink>
+            </li>
+          ))}
+        </FooterList>
+        <FooterList title="Contact">
+          <li>
+            <a href={`mailto:${site.email}`} className="foot-link">{site.email}</a>
+          </li>
+          <li>
+            <TransitionLink to="/contact" className="foot-link">Contact form</TransitionLink>
+          </li>
+          {site.instagram.map((h) => (
+            <li key={h}>
+              <a href={instagramUrl(h)} target="_blank" rel="noopener noreferrer" className="foot-link">
+                Instagram @{h}
+                <span className="sr-only"> (opens in a new tab)</span>
               </a>
             </li>
-            <li>
-              <TransitionLink to="/contact" className="link">
-                Contact form
-              </TransitionLink>
+          ))}
+        </FooterList>
+        <FooterList title="Branches">
+          {branches.map((b) => (
+            <li key={b.id}>
+              <TransitionLink to={`/branches/${b.id}`} className="foot-link">{b.name}</TransitionLink>
             </li>
-            {site.instagram.map((handle) => (
-              <li key={handle}>
-                <a href={instagramUrl(handle)} target="_blank" rel="noopener noreferrer" className="link">
-                  Instagram @{handle}
-                  <span className="sr-only"> (opens in a new tab)</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div>
-          <h2 className="eyebrow">Branches</h2>
-          <ul className="mt-4 space-y-2 text-[0.9375rem]">
-            {branches.map((b) => (
-              <li key={b.id}>
-                <TransitionLink to={`/branches/${b.id}`} className="link">
-                  {b.name}
-                </TransitionLink>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div>
-          <h2 className="eyebrow">Policies</h2>
-          <ul className="mt-4 space-y-2 text-[0.9375rem]">
-            {legalNav.map((item) => (
-              <li key={item.href}>
-                <TransitionLink to={item.href} className="link">
-                  {item.label}
-                </TransitionLink>
-              </li>
-            ))}
-          </ul>
-        </div>
+          ))}
+        </FooterList>
+        <FooterList title="Policies">
+          {legalNav.map((i) => (
+            <li key={i.href}>
+              <TransitionLink to={i.href} className="foot-link">{i.label}</TransitionLink>
+            </li>
+          ))}
+        </FooterList>
       </div>
-
-      <div aria-hidden className="container-page select-none">
-        <p
-          ref={word}
-          className="footer-word font-semibold tracking-[-0.02em] leading-[0.8] whitespace-nowrap"
-        >
-          <ReactiveWord text="IES Global Foundation" />
-        </p>
-      </div>
-
-      <div className="relative border-t bg-navy-700">
-        <div className="container-page flex flex-wrap items-center justify-between gap-4 py-6 text-[0.8125rem]">
-          <p>{site.copyright}</p>
-          <div className="flex gap-6">
-            {motion && (
-              <button type="button" onClick={replayOpening} className="link">
-                Replay the opening
-              </button>
-            )}
-            <a href="#main" className="link">
-              Back to top
-            </a>
-          </div>
+      <div className="container-page flex flex-wrap items-center justify-between gap-4 pb-8 text-[0.875rem]">
+        <p>{site.copyright}</p>
+        <div className="flex gap-6">
+          {motion && (
+            <button type="button" onClick={replayOpening} className="foot-link">Replay the opening</button>
+          )}
+          <a href="#main" className="foot-link">Back to top</a>
         </div>
       </div>
     </footer>
+  )
+}
+
+function FooterList({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <h2 className="eyebrow">{title}</h2>
+      <ul className="mt-3 text-[0.9375rem]">{children}</ul>
+    </div>
   )
 }

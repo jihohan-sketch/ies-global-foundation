@@ -23,7 +23,7 @@ export function Choice<T extends string>({
           className={cx('choice', v === value && 'is-on')}
         >
           {text}
-          {count !== undefined && <span className="ml-2 text-[0.75rem] tabular-nums opacity-70">{count}</span>}
+          {count !== undefined && <span className="ml-2 text-[0.75rem] tabular-nums">{count}</span>}
         </button>
       ))}
     </div>
