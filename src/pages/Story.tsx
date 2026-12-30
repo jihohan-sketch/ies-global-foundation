@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { MediaWall } from '@/components/gallery/MediaWall'
 import { Lightbox } from '@/components/motion/Lightbox'
-import { SplitWords } from '@/components/motion/SplitWords'
+import { Heading } from '@/components/motion/Heading'
 import { TransitionLink } from '@/components/motion/TransitionLink'
 import { StoryMeta, StoryRow } from '@/components/news/StoryTile'
 import { Prose } from '@/components/ui/Markdown'
@@ -44,20 +44,20 @@ function StoryView({ story }: { story: StoryData }) {
         <div className="hero-line mt-10">
           <StoryMeta story={story} />
         </div>
-        <SplitWords
+        <Heading
           as="h1"
           text={story.title}
           trigger="load"
-          delay={80}
-          step={50}
-          className="mt-4 max-w-[20ch] text-[clamp(2.5rem,5.6vw,5rem)] leading-[1] tracking-[-0.025em] text-navy"
+         
+         
+          className="mt-4 max-w-[20ch] text-title text-navy"
         />
         <p className="hero-line hero-line-late text-lead mt-6 max-w-[42rem] text-ink-soft">{story.summary}</p>
       </header>
 
       {story.cover && (
         <div className="container-page">
-          <div className="hero-line-late hero-line aspect-[16/9] max-h-[80svh] w-full overflow-hidden rounded-[0.375rem] bg-bone">
+          <div className="hero-line-late hero-line aspect-[16/9] max-h-[80svh] w-full overflow-hidden rounded-[var(--radius)] bg-bone">
             <Picture src={story.cover.src} alt={story.cover.alt} sizes={SIZES.wide} eager />
           </div>
         </div>
@@ -68,7 +68,7 @@ function StoryView({ story }: { story: StoryData }) {
         <aside className="space-y-9 border-t pt-8 lg:border-t-0 lg:pt-0">
           {story.events.length > 0 && (
             <div>
-              <h2 className="eyebrow !font-sans">From the calendar</h2>
+              <h2 className="eyebrow">From the calendar</h2>
               <ul className="mt-3 space-y-4">
                 {story.events.map((e) => (
                   <li key={e.id}>
@@ -83,7 +83,7 @@ function StoryView({ story }: { story: StoryData }) {
           )}
           {story.branches.length > 0 && (
             <div>
-              <h2 className="eyebrow !font-sans">{story.branches.length > 1 ? 'Branches' : 'Branch'}</h2>
+              <h2 className="eyebrow">{story.branches.length > 1 ? 'Branches' : 'Branch'}</h2>
               <ul className="mt-3 space-y-3">
                 {story.branches.map((id) => {
                   const b = branchById(id)!

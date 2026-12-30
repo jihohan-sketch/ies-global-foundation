@@ -16,7 +16,7 @@ export function FormSuccess({
 }) {
   return (
     <div className="border bg-bone p-10 text-center" role="status">
-      <p className="text-h3 font-serif text-navy">{title}</p>
+      <p className="text-h3 font-semibold tracking-[-0.02em] text-navy">{title}</p>
       <p className="mx-auto mt-4 max-w-md text-ink-soft">{children}</p>
       <button type="button" onClick={onAgain} className="link mt-6 text-[0.9375rem] font-medium text-navy">
         {again}

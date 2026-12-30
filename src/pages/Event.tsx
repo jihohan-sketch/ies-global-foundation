@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { MediaWall } from '@/components/gallery/MediaWall'
 import { Lightbox } from '@/components/motion/Lightbox'
-import { SplitWords } from '@/components/motion/SplitWords'
+import { Heading } from '@/components/motion/Heading'
 import { TransitionLink } from '@/components/motion/TransitionLink'
 import { StoryRow } from '@/components/news/StoryTile'
 import { Prose } from '@/components/ui/Markdown'
@@ -67,20 +67,20 @@ function EventView({ event }: { event: IesEvent }) {
             <span className="text-gold-300">{event.dateLabel}</span>
             <span className="text-mist">{branch.country}</span>
           </p>
-          <SplitWords
+          <Heading
             as="h1"
             text={event.title}
             trigger="load"
-            delay={80}
-            step={50}
-            className="mt-4 max-w-[20ch] text-[clamp(2.5rem,5.6vw,5rem)] leading-[1] tracking-[-0.025em]"
+           
+           
+            className="mt-4 max-w-[20ch] text-title"
           />
         </div>
       </header>
 
       <div className="container-page grid gap-x-20 gap-y-12 py-16 md:py-20 lg:grid-cols-[minmax(0,1fr)_24rem]">
         <div>
-          <p className="max-w-[40rem] font-serif text-[clamp(1.5rem,2.3vw,2rem)] leading-[1.25] text-navy">{event.summary}</p>
+          <p className="max-w-[40rem] font-semibold tracking-[-0.02em] text-[clamp(1.5rem,2.3vw,2rem)] leading-[1.25] text-navy">{event.summary}</p>
           {event.details && <Prose className="mt-8">{event.details}</Prose>}
           {event.registrationUrl && phase !== 'past' && (
             <a href={event.registrationUrl} target="_blank" rel="noopener noreferrer" className="btn btn-navy mt-8">

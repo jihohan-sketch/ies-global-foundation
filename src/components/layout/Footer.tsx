@@ -106,7 +106,7 @@ export function Footer() {
       <div aria-hidden className="container-page select-none">
         <p
           ref={word}
-          className="footer-word font-serif leading-[0.8] whitespace-nowrap"
+          className="footer-word font-semibold tracking-[-0.02em] leading-[0.8] whitespace-nowrap"
         >
           <ReactiveWord text="IES Global Foundation" />
         </p>

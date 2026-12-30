@@ -78,7 +78,7 @@ export default function News() {
           (branch && !category ? (
             <BranchNotice branch={branch}>{`Stories from ${branch.name} will appear here as the branch publishes them.`}</BranchNotice>
           ) : (
-            <p className="border-y py-12 font-serif text-[1.625rem] text-navy">
+            <p className="border-y py-12 font-semibold tracking-[-0.02em] text-[1.625rem] text-navy">
               No stories for this combination yet. Try showing everything.
             </p>
           ))}

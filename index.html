@@ -52,31 +52,15 @@
       content="IES Global Foundation"
     />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <!--
-      Loaded without blocking the first paint: the stylesheet is fetched at high
-      priority via preload, then swapped in by flipping `media`. `display=swap`
-      already governs the font itself, so the only change is that text now paints
-      in the fallback immediately instead of waiting on this round trip.
-    -->
+    <!-- Pretendard is served from this site. This is the Latin part; the Korean
+         parts load only when a page uses them. -->
     <link
       rel="preload"
-      as="style"
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Instrument+Sans:wght@400;500;600&display=swap"
+      as="font"
+      type="font/woff2"
+      crossorigin
+      href="/node_modules/pretendard/dist/web/variable/woff2-dynamic-subset/PretendardVariable.subset.91.woff2"
     />
-    <link
-      rel="stylesheet"
-      media="print"
-      onload="this.media='all'"
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Instrument+Sans:wght@400;500;600&display=swap"
-    />
-    <noscript>
-      <link
-        rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Instrument+Sans:wght@400;500;600&display=swap"
-      />
-    </noscript>
 
     <script type="application/ld+json">
       {

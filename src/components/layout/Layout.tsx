@@ -3,7 +3,7 @@ import { Outlet, useLocation } from 'react-router-dom'
 import { Header } from './Header'
 import { Footer } from './Footer'
 import { Intro } from './Intro'
-import { prefersReducedMotion } from '@/lib/utils'
+import { cx, prefersReducedMotion } from '@/lib/utils'
 import { useRevealAll } from '@/lib/motion'
 
 /**
@@ -67,8 +67,6 @@ export function Layout() {
         Skip to content
       </a>
       <Intro />
-      {/* Film grain over everything, for the warmth of printed paper. */}
-      <div aria-hidden className="grain" />
       <ScrollManager />
       <Header />
       {/* The page sits above the footer and scrolls off it like a lifted sheet. */}
@@ -76,7 +74,11 @@ export function Layout() {
         id="main"
         ref={main}
         tabIndex={-1}
-        className="relative z-10 flex-1 bg-paper shadow-[0_40px_60px_-30px_rgb(14_36_78/0.45)] focus:outline-none"
+        className={cx(
+          'relative z-10 flex-1 bg-paper focus:outline-none',
+          // The header floats over the page; the home hero runs beneath it.
+          pathname !== '/' && 'pt-24',
+        )}
       >
         <Outlet />
       </main>

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { SplitWords } from '@/components/motion/SplitWords'
+import { Heading } from '@/components/motion/Heading'
 import { TransitionLink } from '@/components/motion/TransitionLink'
 import { JoinForm } from '@/components/sections/JoinForm'
 import { PhotoFigure } from '@/components/ui/PhotoFigure'
@@ -36,7 +36,7 @@ function Apply() {
   return (
     <div className="grid gap-x-20 gap-y-12 lg:grid-cols-[1fr_1.35fr]">
       <div>
-        <h2 id="apply-heading" className="text-[clamp(2.5rem,5vw,4.5rem)] leading-none tracking-[-0.02em] text-navy">
+        <h2 id="apply-heading" className="text-title text-navy">
           {apply.heading}
         </h2>
         <fieldset className="mt-9">
@@ -66,7 +66,7 @@ function Apply() {
 
       <div className="join-form" aria-live="polite">
         {!branch && !elsewhere ? (
-          <p className="font-serif text-[1.75rem] leading-snug text-navy">Choose a country, and the right form will open here.</p>
+          <p className="font-semibold tracking-[-0.02em] text-[1.75rem] leading-snug text-navy">Choose a country, and the right form will open here.</p>
         ) : branchForm && branch && !writeHere ? (
           <div key={branch.id} className="index-detail">
             <img src={branch.crest} alt="" width={88} height={88} className="h-22 w-22" />
@@ -75,7 +75,7 @@ function Apply() {
               The branch takes sign-ups on its own Google Form. It asks for your name, your school, where you live, your
               email address, and why you are joining. It is free.
             </p>
-            <a href={branchForm} target="_blank" rel="noopener noreferrer" className="btn btn-navy mt-8 px-8 py-5">
+            <a href={branchForm} target="_blank" rel="noopener noreferrer" className="btn btn-navy mt-8">
               <span className="btn-label">Open the sign-up form</span>
               <span className="sr-only"> (opens in a new tab)</span>
             </a>
@@ -144,10 +144,10 @@ export default function Join() {
       <header data-ground="dark" className="bg-navy text-paper">
         <div className="container-page grid items-center gap-12 py-16 md:py-24 lg:grid-cols-[1fr_1.1fr] lg:gap-20">
           <div>
-            <SplitWords as="h1" text={joinHero.heading} trigger="load" delay={80} step={90} className="text-[clamp(4rem,10vw,8.5rem)] leading-[0.9] tracking-[-0.035em]" />
+            <Heading as="h1" text={joinHero.heading} trigger="load" className="text-[clamp(4rem,10vw,8.5rem)] leading-[0.9] tracking-[-0.035em]" />
             <p className="hero-line hero-line-late text-lead mt-8 max-w-[32rem] text-mist">{joinHero.lead}</p>
             <div className="hero-line hero-line-late mt-9 flex flex-wrap items-center gap-x-6 gap-y-4">
-              <a href="#apply" className="btn btn-gold px-8 py-5">
+              <a href="#apply" className="btn btn-gold">
                 <span className="btn-label">Start here</span>
               </a>
               {members && (
@@ -162,7 +162,7 @@ export default function Join() {
               photo={joinHero.photo}
               sizes={SIZES.half}
               loading="eager"
-              frameClassName="aspect-[4/3] !rounded-[0.375rem]"
+              frameClassName="aspect-[4/3] !rounded-[var(--radius)]"
               captionClassName="!text-mist"
             />
           </div>
@@ -171,7 +171,7 @@ export default function Join() {
 
       <section aria-labelledby="about-heading" className="container-page grid gap-x-20 gap-y-12 py-24 md:py-32 lg:grid-cols-2">
         <div>
-          <SplitWords as="h2" id="about-heading" text={about.heading} className="text-h2 text-navy" />
+          <Heading as="h2" id="about-heading" text={about.heading} className="text-h2 text-navy" />
           <div className="mt-6 max-w-[36rem] space-y-5 text-ink-soft">
             {about.body.map((p) => (
               <p key={p.slice(0, 24)}>{p}</p>
@@ -184,7 +184,7 @@ export default function Join() {
               <dt className="eyebrow">{s.label}</dt>
               <dd
                 className={cx(
-                  'mt-3 font-serif text-navy',
+                  'mt-3 font-semibold tracking-[-0.02em] text-navy',
                   i === 0 ? 'text-[clamp(2.25rem,4.4vw,4rem)] leading-[1.02] tracking-[-0.02em]' : 'text-[1.625rem] leading-snug',
                 )}
               >
@@ -198,7 +198,7 @@ export default function Join() {
       <section aria-labelledby="part-heading" className="bg-bone">
         <div className="container-page py-24 md:py-32">
           <div className="grid gap-4 lg:grid-cols-2 lg:items-end lg:gap-20">
-            <SplitWords as="h2" id="part-heading" text={takePart.heading} className="text-h2 text-navy" />
+            <Heading as="h2" id="part-heading" text={takePart.heading} className="text-h2 text-navy" />
             <p className="max-w-[34rem] text-ink-soft">{takePart.intro}</p>
           </div>
           <ul className="take-part">
@@ -227,11 +227,11 @@ export default function Join() {
       </section>
 
       <section aria-labelledby="expect-heading" className="container-page py-24 md:py-32">
-        <SplitWords as="h2" id="expect-heading" text={expect.heading} className="text-h2 text-navy" />
+        <Heading as="h2" id="expect-heading" text={expect.heading} className="text-h2 text-navy" />
         <dl className="mt-10 grid gap-x-12 gap-y-8 md:grid-cols-3">
           {expect.points.map((p) => (
             <div key={p.title} className="border-t border-[var(--rule-strong)] pt-5">
-              <dt className="text-h3 font-serif text-navy">{p.title}</dt>
+              <dt className="text-h3 font-semibold tracking-[-0.02em] text-navy">{p.title}</dt>
               <dd className="mt-2 text-ink-soft">{p.body}</dd>
             </div>
           ))}
@@ -241,7 +241,7 @@ export default function Join() {
 
       <section aria-labelledby="ways-heading" data-ground="dark" className="bg-navy text-paper">
         <div className="container-page py-24 md:py-32">
-          <SplitWords as="h2" id="ways-heading" text="Three ways in" className="text-h2" />
+          <Heading as="h2" id="ways-heading" text="Three ways in" className="text-h2" />
           <ul className="mt-12 border-t border-[var(--rule-strong)]">
             {pathways.map((p) => (
               <li key={p.id} className="way">

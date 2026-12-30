@@ -22,7 +22,7 @@ export function Portrait({
       {person.photo ? (
         <Picture src={person.photo} alt={`Portrait of ${person.name}`} sizes={sizes} eager={eager} />
       ) : (
-        <span aria-hidden className="font-serif text-[3rem] text-navy">
+        <span aria-hidden className="font-semibold tracking-[-0.02em] text-[3rem] text-navy">
           {initials(person.name)}
         </span>
       )}

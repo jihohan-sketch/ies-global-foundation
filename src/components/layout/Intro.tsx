@@ -20,9 +20,8 @@ export function replayOpening() {
 const STEP = 1 / 60
 
 /**
- * The opening: the dove of the IES mark catches a falling length of silk and
- * draws it out to show the Foundation's name, then carries it away and opens
- * the site. The choreography is in lib/flight.ts and the cloth in lib/silk.ts.
+ * The opening: the dove of the IES mark draws out a length of silk to show the
+ * Foundation's name, then carries it away and opens the site. The choreography is in lib/flight.ts and the cloth in lib/silk.ts.
  *
  * Once per session. The page renders underneath from the start, so nothing
  * waits for it; Skip, a click, a scroll or Escape ends it, and it never runs
@@ -44,7 +43,7 @@ function Opening({ onDone }: { onDone: () => void }) {
 
   useEffect(() => {
     if (!leaving) return
-    const t = window.setTimeout(onDone, 500)
+    const t = window.setTimeout(onDone, 300)
     return () => window.clearTimeout(t)
   }, [leaving, onDone])
 
@@ -85,11 +84,8 @@ function Opening({ onDone }: { onDone: () => void }) {
     window.addEventListener('resize', resize)
 
     let alive = true
-    Promise.all(
-      ['500 97px "Cormorant Garamond"', '600 97px "Cormorant Garamond"', '500 17px "Instrument Sans"'].map((f) =>
-        document.fonts.load(f),
-      ),
-    )
+    document.fonts
+      .load(`600 97px ${getComputedStyle(document.documentElement).getPropertyValue('--sans')}`)
       .then(() => alive && silk?.repaint())
       .catch(() => {})
 
@@ -97,12 +93,12 @@ function Opening({ onDone }: { onDone: () => void }) {
     const trail: { t: number; x: number; y: number }[] = []
     let t = 0
     let owed = 0
-    let last = performance.now()
+    const began = performance.now()
+    let last = began
     let raf = 0
     let open = -1
     let slow = 0
     let grip = { x: 0, y: 0 }
-    let catchAt: { x: number; y: number } | null = null
 
     const gripAt = (lag: number) => {
       const want = t - lag
@@ -113,37 +109,23 @@ function Opening({ onDone }: { onDone: () => void }) {
       time: t,
       grip,
       gripAt,
-      spread: 0.11 + 0.89 * smooth(CUES.catch + 0.1, CUES.drawn, t),
-      open: 0.5 + 0.5 * smooth(CUES.catch - 0.4, CUES.catch + 1.7, t),
-      follow: t < CUES.catch ? 0 : 0.85 - 0.75 * smooth(CUES.drawn - 1.4, CUES.drawn + 0.4, t) + 0.8 * smooth(CUES.leave, CUES.leave + 0.8, t),
-      sweep: -0.35 + 1.8 * smooth(CUES.drawn - 0.5, CUES.leave + 0.3, t),
-      opacity: smooth(CUES.silkFalls, CUES.silkFalls + 0.8, t),
+      spread: 0.11 + 0.89 * smooth(0, CUES.drawn, t),
+      open: 0.5 + 0.5 * smooth(0, CUES.drawn, t),
+      follow: 0.85 - 0.75 * smooth(0.2, CUES.drawn, t) + 0.8 * smooth(CUES.leave, CUES.leave + 0.4, t),
+      sweep: -0.35 + 1.8 * smooth(CUES.drawn - 0.3, CUES.leave + 0.2, t),
+      opacity: smooth(0, 0.2, t),
     })
 
     const advance = () => {
       t += STEP
       const p = path(t)
       const q = path(t + STEP)
-      dove.update(STEP, (q.x - p.x) / STEP, (q.y - p.y) / STEP, stage, t > CUES.catch)
+      dove.update(STEP, (q.x - p.x) / STEP, (q.y - p.y) / STEP, stage, true)
       const f = dove.feet(p.size)
-      const held = { x: p.x + f.x, y: p.y + f.y + dove.heave * p.size }
-      if (t < CUES.catch) {
-        // The silk drifts down, swaying, to exactly where the dove will be.
-        catchAt ??= { x: 0.16 * stage.w, y: 0.44 * stage.h + 0.22 * p.size }
-        const left = CUES.catch - t
-        const k = left / (CUES.catch - CUES.silkFalls)
-        const target = {
-          x: catchAt.x + Math.sin(left * 2.1) * stage.w * 0.035 * k,
-          y: catchAt.y - stage.h * 0.72 * k,
-        }
-        const near = smooth(CUES.catch - 0.45, CUES.catch, t)
-        grip = { x: target.x + (held.x - target.x) * near, y: target.y + (held.y - target.y) * near }
-      } else {
-        grip = held
-      }
+      grip = { x: p.x + f.x, y: p.y + f.y + dove.heave * p.size }
       trail.push({ t, x: grip.x, y: grip.y })
       if (trail.length > 120) trail.shift()
-      if (t > CUES.silkFalls) silk?.step(STEP, pose())
+      silk?.step(STEP, pose())
     }
 
     const render = () => {
@@ -180,7 +162,8 @@ function Opening({ onDone }: { onDone: () => void }) {
         owed -= STEP
       }
       render()
-      if (t >= CUES.end || open > 1.35) return onDone()
+      // The clock on the wall wins on a slow device, so it never overstays.
+      if (t >= CUES.end || open > 1.35 || now - began > 2400) return onDone()
       raf = requestAnimationFrame(frame)
     }
     raf = requestAnimationFrame(frame)
@@ -204,7 +187,7 @@ function Opening({ onDone }: { onDone: () => void }) {
           <span className="opening-light" />
         </div>
         <canvas ref={canvas} className="opening-silk" />
-        {plain && <p className="opening-plain font-serif">IES Global Foundation</p>}
+        {plain && <p className="opening-plain font-semibold tracking-[-0.02em]">IES Global Foundation</p>}
         <div ref={bird} className="opening-dove">
           <img src={wingFar} alt="" />
           <img src={body} alt="" />

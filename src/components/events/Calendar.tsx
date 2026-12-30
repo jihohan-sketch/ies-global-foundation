@@ -183,7 +183,7 @@ export function Calendar({
                       </span>
                     )}
                     <span className="min-w-0">
-                      <span className="block text-[0.875rem] font-medium text-gold-800">
+                      <span className="block text-[0.875rem] font-medium text-tint-800">
                         {e.dateLabel} · {branchById(e.branch)!.country}
                       </span>
                       <span className="story-title">{e.title}</span>
@@ -194,7 +194,7 @@ export function Calendar({
               ))}
             </ul>
           ) : (
-            <p className="border-t border-[var(--rule-strong)] pt-6 font-serif text-[1.5rem] leading-snug text-navy">
+            <p className="border-t border-[var(--rule-strong)] pt-6 font-semibold tracking-[-0.02em] text-[1.5rem] leading-snug text-navy">
               {month >= now.slice(0, 7) ? 'Nothing announced for this month yet.' : 'Nothing on record for this month.'}
             </p>
           )}

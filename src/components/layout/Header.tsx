@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { Magnetic } from '@/components/motion/Magnetic'
 import { TransitionLink } from '@/components/motion/TransitionLink'
 import { branches, pageNav, sectionNav } from '@/content/site'
 import { onFrame } from '@/lib/motion'
@@ -35,27 +34,24 @@ function useActiveSection(enabled: boolean) {
 }
 
 /**
- * Header chrome driven by scroll, written straight to the DOM: the reading
- * progress line, and hiding on the way down / returning on the way up.
+ * Hides the header on the way down and returns it on the way up, written
+ * straight to the DOM.
  */
-function useScrollChrome(header: React.RefObject<HTMLElement | null>, bar: React.RefObject<HTMLElement | null>) {
+function useScrollChrome(header: React.RefObject<HTMLElement | null>) {
   useEffect(() => {
     let lastY = window.scrollY
     return onFrame(() => {
       const y = window.scrollY
-      const max = document.documentElement.scrollHeight - window.innerHeight
-      if (bar.current) bar.current.style.transform = `scaleX(${max > 0 ? y / max : 0})`
       const el = header.current
       if (el) {
         const down = y > lastY + 4
         const up = y < lastY - 4
         if (y < 120 || up) el.dataset.hidden = 'false'
         else if (down && !el.contains(document.activeElement)) el.dataset.hidden = 'true'
-        el.dataset.scrolled = y > 8 ? 'true' : 'false'
       }
       lastY = y
     })
-  }, [header, bar])
+  }, [header])
 }
 
 /** The pill that slides between section links to mark the current one. */
@@ -123,9 +119,10 @@ function MobileMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
     <div
       ref={panel}
       id="mobile-menu"
+      data-ground="dark"
       data-open={open}
       inert={!open}
-      className="mobile-menu fixed inset-0 z-50 flex flex-col overflow-y-auto bg-navy px-6 pt-24 pb-10 text-paper lg:hidden"
+      className="mobile-menu fixed inset-0 z-50 flex flex-col overflow-y-auto bg-navy-700 px-6 pt-28 pb-10 text-white lg:hidden"
     >
       <nav aria-label="Menu">
         <ul className="space-y-1">
@@ -134,7 +131,7 @@ function MobileMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
               <Link
                 to={{ pathname: '/', hash: item.id }}
                 onClick={onClose}
-                className="block py-1.5 font-serif text-[clamp(1.5rem,4.6svh,2.5rem)] leading-tight"
+                className="block py-1.5 font-semibold tracking-[-0.02em] text-[clamp(1.5rem,4.2svh,2.25rem)] leading-tight"
               >
                 {item.label}
               </Link>
@@ -146,7 +143,7 @@ function MobileMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
                 to={item.to}
                 onClick={onClose}
                 className={cx(
-                  'block py-1.5 font-serif text-[clamp(1.5rem,4.6svh,2.5rem)] leading-tight',
+                  'block py-1.5 font-semibold tracking-[-0.02em] text-[clamp(1.5rem,4.2svh,2.25rem)] leading-tight',
                   item.to === '/join' && 'text-gold-300',
                 )}
               >
@@ -176,7 +173,7 @@ function MobileMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
 }
 
 /**
- * Sticky header. Desktop: section links and pages with a sliding marker,
+ * Floating header. Desktop: section links and pages with a sliding marker,
  * and the way to join. Phones: the mark and a menu button that opens a full-screen menu.
  */
 export function Header() {
@@ -184,11 +181,10 @@ export function Header() {
   const onHome = pathname === '/'
   const active = useActiveSection(onHome)
   const header = useRef<HTMLElement>(null)
-  const bar = useRef<HTMLSpanElement>(null)
   const list = useRef<HTMLUListElement>(null)
   const [open, setOpen] = useState(false)
   const close = useCallback(() => setOpen(false), [])
-  useScrollChrome(header, bar)
+  useScrollChrome(header)
   const here = pathname.startsWith('/branches/')
     ? 'branches'
     : pathname.startsWith('/leadership/')
@@ -205,18 +201,18 @@ export function Header() {
     <>
       <header
         ref={header}
-        data-ground="dark"
         data-hidden="false"
-        className="site-header sticky top-0 z-[55] border-b bg-navy text-paper"
+        className="site-header"
       >
-        <div className="container-page flex items-center justify-between gap-6 py-3">
+        <div className="container-page">
+        <div className="site-bar">
           <TransitionLink to="/" className="relative z-[56] rounded-sm" aria-label="IES Global Foundation, home">
-            <Logo variant="light" />
+            <Logo />
           </TransitionLink>
 
           <div className="hidden items-center gap-4 lg:flex">
             <nav aria-label="Sections">
-              <ul ref={list} className="relative flex items-center text-[0.875rem] font-medium">
+              <ul ref={list} className="relative flex items-center text-[0.9375rem] font-medium">
                 <span aria-hidden className="nav-indicator" style={indicator} />
                 {sectionNav.map((item) => {
                   const current = here === item.id
@@ -226,13 +222,11 @@ export function Header() {
                         to={{ pathname: '/', hash: item.id }}
                         aria-current={current ? (onHome ? 'location' : 'true') : undefined}
                         className={cx(
-                          'nav-link inline-flex items-center rounded-full px-3 py-1.5 transition-colors duration-300 xl:px-3.5',
-                          current ? 'text-gold-300' : 'text-mist hover:text-paper',
+                          'nav-link inline-flex items-center rounded-full px-3 py-2 transition-colors duration-200 xl:px-3.5',
+                          current ? 'text-navy' : 'text-ink-soft hover:text-navy',
                         )}
                       >
-                        <span className="nav-roll" data-text={item.label}>
-                          {item.label}
-                        </span>
+                        {item.label}
                       </Link>
                     </li>
                   )
@@ -245,30 +239,26 @@ export function Header() {
                         to={item.to}
                         aria-current={current ? 'page' : undefined}
                         className={cx(
-                          'nav-link inline-flex items-center rounded-full px-3 py-1.5 transition-colors duration-300 xl:px-3.5',
-                          current ? 'text-gold-300' : 'text-mist hover:text-paper',
+                          'nav-link inline-flex items-center rounded-full px-3 py-2 transition-colors duration-200 xl:px-3.5',
+                          current ? 'text-navy' : 'text-ink-soft hover:text-navy',
                         )}
                       >
-                        <span className="nav-roll" data-text={item.label}>
-                          {item.label}
-                        </span>
+                        {item.label}
                       </TransitionLink>
                     </li>
                   )
                 })}
               </ul>
             </nav>
-            <Magnetic>
-              <TransitionLink
-                to="/join"
-                onPointerEnter={preloadJoin}
-                onFocus={preloadJoin}
-                aria-current={pathname === '/join' ? 'page' : undefined}
-                className="btn btn-gold px-5 py-2 text-[0.875rem]"
-              >
-                <span className="btn-label">Join IES</span>
-              </TransitionLink>
-            </Magnetic>
+            <TransitionLink
+              to="/join"
+              onPointerEnter={preloadJoin}
+              onFocus={preloadJoin}
+              aria-current={pathname === '/join' ? 'page' : undefined}
+              className="btn btn-navy"
+            >
+              <span className="btn-label">Join IES</span>
+            </TransitionLink>
           </div>
 
           <button
@@ -276,7 +266,7 @@ export function Header() {
             aria-expanded={open}
             aria-controls="mobile-menu"
             onClick={() => setOpen((v) => !v)}
-            className="menu-button relative z-[56] flex h-11 items-center gap-3 rounded-full border border-[var(--rule-strong)] pr-4 pl-3 text-[0.875rem] font-medium lg:hidden"
+            className="menu-button relative z-[56] flex h-12 items-center gap-3 rounded-full bg-navy px-5 text-[0.9375rem] text-white font-medium lg:hidden"
             data-open={open}
           >
             <span aria-hidden className="menu-lines">
@@ -286,7 +276,7 @@ export function Header() {
             {open ? 'Close' : 'Menu'}
           </button>
         </div>
-        <span ref={bar} aria-hidden className="scroll-progress" />
+        </div>
       </header>
       <MobileMenu open={open} onClose={close} />
     </>

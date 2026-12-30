@@ -12,7 +12,7 @@ export function EventRow({ event, country = false }: { event: IesEvent; country?
       <TransitionLink to={`/events/${event.id}`} className="event-row">
         <span className="text-[0.9375rem] text-slate">{event.dateLabel ?? 'Date not recorded'}</span>
         <span>
-          <span className="font-serif text-[1.375rem] leading-tight text-navy">{event.title}</span>
+          <span className="font-semibold tracking-[-0.02em] text-[1.375rem] leading-tight text-navy">{event.title}</span>
           {country && <span className="mt-0.5 block text-[0.875rem] text-slate">{branchById(event.branch)!.country}</span>}
         </span>
         <span aria-hidden className="event-go">
@@ -34,7 +34,7 @@ export function UpcomingEvent({ event, level: H = 'h3' }: { event: IesEvent; lev
           <span>{day ? monthName(month) : event.date!.slice(0, 4)}</span>
         </span>
         <span className="min-w-0">
-          <span className="text-[0.9375rem] font-medium text-gold-800">
+          <span className="text-[0.9375rem] font-medium text-tint-800">
             {[event.dateLabel, event.time].filter(Boolean).join(', ')}
           </span>
           <H className="text-h3 mt-1 text-navy">{event.title}</H>
@@ -63,7 +63,7 @@ export function StandingProgram({ event, level: H = 'h3' }: { event: IesEvent; l
             <Picture src={event.photos[0].src} alt={event.photos[0].alt} />
           </span>
         )}
-        <span className="mt-4 block text-[0.875rem] font-medium text-gold-800">
+        <span className="mt-4 block text-[0.875rem] font-medium text-tint-800">
           {phaseOf(event) === 'ongoing' ? event.dateLabel : `From ${event.dateLabel?.replace('Since ', '')}`}
         </span>
         <H className="story-title">{event.title}</H>

@@ -10,11 +10,11 @@ export function Logo({
   /** `dark` = navy ink for paper; `light` = paper ink for the navy footer. */
   variant?: 'light' | 'dark'
 }) {
-  const ink = variant === 'light' ? 'text-paper' : 'text-navy'
+  const ink = variant === 'light' ? 'text-white' : 'text-navy-700'
   return (
     <span className={cx('flex items-center gap-3', className)}>
       <LogoMark className="h-9 w-9" />
-      <span className={cx('font-serif text-[1.1875rem] leading-none whitespace-nowrap', ink)}>
+      <span className={cx('font-semibold tracking-[-0.02em] text-[1.0625rem] leading-none whitespace-nowrap', ink)}>
         IES Global Foundation
       </span>
     </span>

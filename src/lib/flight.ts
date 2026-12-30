@@ -3,22 +3,17 @@ import { clamp } from './motion'
 /*
  * FLIGHT — the choreography of the opening, separate from how it is drawn.
  *
- * The dove climbs in from the lower left, turns high on the right as a length
- * of silk drifts down behind it, glides back, catches the silk, turns again and
- * draws it out across the screen. It holds while the name is read, then leaves
- * upwards and takes the silk, and the curtain, with it.
+ * The dove flies in from the left with a length of silk already in its feet,
+ * draws it out across the screen, holds for a beat while the name is read, then
+ * leaves upwards and takes the silk, and the curtain, with it.
  *
- * All times are seconds. Change TEMPO to slow down or speed up the whole piece.
+ * All times are seconds. The whole piece stays under two and a half.
  */
 
-const TEMPO = 0.7
-
 export const CUES = {
-  silkFalls: 3.4 * TEMPO,
-  catch: 6.5 * TEMPO,
-  drawn: 9.9 * TEMPO,
-  leave: 12.9 * TEMPO,
-  end: 16 * TEMPO,
+  drawn: 0.85,
+  leave: 1.6,
+  end: 2.35,
 }
 
 export interface Stage {
@@ -51,23 +46,15 @@ function keys(s: Stage): Key[] {
   const hx = Math.min(0.5 + s.silkW / 2 / s.w + (s.dove * 0.2) / s.w, 1 - (s.dove * 0.42) / s.w)
   const hy = 0.5 - s.silkH / 2 / s.h - (s.dove * 0.2) / s.h
   return [
-    [0, -0.2, 0.86, 0.82],
-    [1.3, 0.16, 0.62, 0.95],
-    [2.4, 0.5, 0.32, 0.84],
-    [3.3, 0.76, 0.19, 0.66],
-    [4.05, 0.82, 0.31, 0.68],
-    [4.95, 0.6, 0.47, 0.88],
-    [5.8, 0.3, 0.51, 1.04],
-    [6.5, 0.16, 0.44, 1.06],
-    [7.25, 0.22, 0.34, 1.02],
-    [8.4, 0.5, hy + 0.05, 1],
-    [9.6, hx - 0.03, hy + 0.005, 1],
-    [10.4, hx, hy, 1],
-    [12.4, hx + 0.006, hy - 0.006, 1],
-    [13.2, hx + 0.09, hy - 0.05, 1],
-    [14.4, 1.5, -0.12, 1.1],
-    [16, 2.5, -0.5, 1.2],
-  ].map(([t, ...rest]) => [t * TEMPO, ...rest] as Key)
+    [0, -0.12, 0.66, 0.94],
+    [0.3, 0.28, 0.5, 1.02],
+    [0.65, hx - 0.12, hy + 0.03, 1],
+    [0.95, hx, hy, 1],
+    [1.55, hx + 0.008, hy - 0.006, 1],
+    [1.8, hx + 0.14, hy - 0.08, 1],
+    [2.1, 1.5, -0.14, 1.1],
+    [2.35, 2.4, -0.45, 1.2],
+  ]
 }
 
 export interface Point {

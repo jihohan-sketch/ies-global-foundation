@@ -136,7 +136,7 @@ export default function Gallery() {
           <section key={g.id} id={g.id} aria-labelledby={`${g.id}-title`} tabIndex={-1} className="scroll-mt-2">
             <div className="mb-6 grid gap-x-12 gap-y-3 md:grid-cols-[1fr_1.2fr] md:items-end">
               <div>
-                {g.meta && <p className="text-[0.875rem] font-medium text-gold-800">{g.meta}</p>}
+                {g.meta && <p className="text-[0.875rem] font-medium text-tint-800">{g.meta}</p>}
                 <h2 id={`${g.id}-title`} className="text-h2 mt-1 text-navy">
                   {g.title}
                 </h2>
@@ -168,7 +168,7 @@ export default function Gallery() {
               {`Photographs from ${branch.name} will appear here as the branch publishes them.`}
             </BranchNotice>
           ) : (
-            <p className="border-y py-12 font-serif text-[1.625rem] text-navy">
+            <p className="border-y py-12 font-semibold tracking-[-0.02em] text-[1.625rem] text-navy">
               Nothing here yet for this combination. Try showing everything.
             </p>
           ))}

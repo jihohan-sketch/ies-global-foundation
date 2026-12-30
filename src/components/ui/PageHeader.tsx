@@ -1,9 +1,8 @@
 import type { ReactNode } from 'react'
-import { SplitWords } from '@/components/motion/SplitWords'
+import { Heading } from '@/components/motion/Heading'
 
 /**
- * Title block for the secondary pages (contact, policies, 404). The title
- * rises word by word as the page arrives; the lead follows it in.
+ * Title block for the secondary pages.
  */
 export function PageHeader({
   eyebrow,
@@ -17,12 +16,12 @@ export function PageHeader({
   return (
     <div className="container-page pt-16 pb-10 md:pt-24">
       {eyebrow && <p className="hero-line eyebrow">{eyebrow}</p>}
-      <SplitWords
+      <Heading
         as="h1"
         text={title}
         trigger="load"
-        delay={80}
-        step={70}
+       
+       
         className="text-display mt-4 max-w-[18ch] text-navy"
       />
       {children && (

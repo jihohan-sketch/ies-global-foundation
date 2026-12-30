@@ -29,7 +29,7 @@ export function PhotoFigure({
   const Wrapper = caption ? 'figure' : 'div'
   return (
     <Wrapper className={className}>
-      <div className={cx('overflow-hidden rounded-[1.25rem] bg-bone', frameClassName)}>
+      <div className={cx('overflow-hidden rounded-[var(--radius)] bg-bone', frameClassName)}>
         <img
           src={img.src}
           srcSet={img.srcSet}

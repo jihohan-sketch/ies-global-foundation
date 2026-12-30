@@ -4,7 +4,7 @@ import { EventRow, UpcomingEvent } from '@/components/events/EventRow'
 import { MediaWall } from '@/components/gallery/MediaWall'
 import { PersonCard } from '@/components/home/PersonCard'
 import { Lightbox } from '@/components/motion/Lightbox'
-import { SplitWords } from '@/components/motion/SplitWords'
+import { Heading } from '@/components/motion/Heading'
 import { TransitionLink } from '@/components/motion/TransitionLink'
 import { StoryTile } from '@/components/news/StoryTile'
 import { BranchNotice } from '@/components/ui/BranchNotice'
@@ -62,12 +62,12 @@ function BranchView({ branch }: { branch: BranchData }) {
         <div className="container-page grid items-center gap-10 py-16 md:grid-cols-[1fr_auto] md:gap-20 md:py-24">
           <div>
             <p className="hero-line eyebrow">Established {branch.established}</p>
-            <SplitWords
+            <Heading
               as="h1"
               text={branch.name}
               trigger="load"
-              delay={80}
-              step={70}
+             
+             
               className="text-display mt-4 max-w-[12ch] text-paper"
             />
             <p className="hero-line hero-line-late text-lead mt-6 max-w-[34rem] text-mist">{branch.intro}</p>
@@ -175,7 +175,7 @@ function BranchView({ branch }: { branch: BranchData }) {
         )}
 
         <div className="flex flex-wrap items-center justify-between gap-x-10 gap-y-6 border-t border-[var(--rule-strong)] pt-10">
-          <p className="max-w-[26ch] font-serif text-[clamp(1.75rem,3vw,2.75rem)] leading-[1.08] text-navy">
+          <p className="max-w-[26ch] font-semibold tracking-[-0.02em] text-[clamp(1.75rem,3vw,2.75rem)] leading-[1.08] text-navy">
             Studying in {branch.inCountry}? Come and take part.
           </p>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">

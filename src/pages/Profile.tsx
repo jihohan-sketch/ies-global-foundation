@@ -38,7 +38,7 @@ function ProfileView({ index }: { index: number }) {
         <Portrait key={person.id} person={person} eager sizes="(max-width: 768px) 90vw, 22rem" className="portrait-large" />
         <div className="md:pt-4">
           <p className="eyebrow">{GROUP[person.category]}</p>
-          <h1 className="mt-3 text-[clamp(2.5rem,5vw,4.5rem)] leading-none tracking-[-0.02em] text-navy">
+          <h1 className="mt-3 text-title text-navy">
             {person.name}
           </h1>
           {title && (

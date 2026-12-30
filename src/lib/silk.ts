@@ -53,21 +53,21 @@ void main(){
   vec3 light = normalize(vec3(-0.45, -0.65, 0.75));
   vec3 halfway = normalize(light + vec3(0.0, 0.0, 1.0));
   float d = clamp(dot(n, light) * 0.95 + 0.12, 0.0, 1.0);
-  float gold = texture2D(foil, vuv).r;
+  float foilAt = texture2D(foil, vuv).r;
   vec3 base = texture2D(art, vuv).rgb;
   // The lettering comes up as the cloth is drawn out; the hem is always there.
   float inner = smoothstep(0.015, 0.045, min(min(vuv.x, 1.0 - vuv.x) * 3.0, min(vuv.y, 1.0 - vuv.y)));
   float bare = inner * (1.0 - ink);
-  base = mix(base, vec3(0.965, 0.98, 1.0), bare); gold *= 1.0 - bare;
-  vec3 shade = base * mix(vec3(0.52, 0.63, 0.83), vec3(0.62, 0.56, 0.50), gold);
+  base = mix(base, vec3(0.965, 0.98, 1.0), bare); foilAt *= 1.0 - bare;
+  vec3 shade = base * mix(vec3(0.52, 0.63, 0.83), vec3(0.62, 0.56, 0.50), foilAt);
   shade = mix(shade, base, 0.4 * (1.0 - ink));
   vec3 col = mix(shade, base * 1.03, smoothstep(0.08, 0.92, d));
   float glint = pow(max(dot(n, halfway), 0.0), 34.0);
   float edge = pow(1.0 - n.z, 2.0);
-  col += glint * mix(vec3(0.07, 0.08, 0.09), vec3(0.34, 0.27, 0.14), gold);
+  col += glint * mix(vec3(0.07, 0.08, 0.09), vec3(0.34, 0.27, 0.14), foilAt);
   col += edge * vec3(0.05, 0.08, 0.14);
   float b = (vuv.x + vuv.y * 0.18 - sweep) * 6.5;
-  col += exp(-b * b) * mix(vec3(0.04, 0.04, 0.05), vec3(0.34, 0.30, 0.20), gold);
+  col += exp(-b * b) * mix(vec3(0.04, 0.04, 0.05), vec3(0.34, 0.30, 0.20), foilAt);
   gl_FragColor = vec4(col, 1.0) * opacity;
 }`
 
@@ -82,11 +82,11 @@ function spaced(ctx: CanvasRenderingContext2D, text: string, x: number, y: numbe
 const spacedWidth = (ctx: CanvasRenderingContext2D, text: string, gap: number) =>
   [...text].reduce((w, ch) => w + ctx.measureText(ch).width + gap, -gap)
 
-const SERIF = '"Cormorant Garamond", "Iowan Old Style", Georgia, serif'
-const SANS = '"Instrument Sans", "Helvetica Neue", Arial, sans-serif'
+const FONT = () => getComputedStyle(document.documentElement).getPropertyValue('--sans') || 'sans-serif'
 
-/** Paints the banner twice: its colours, and a mask of what is gold leaf. */
+/** Paints the banner twice: its colours, and a mask of what catches the light. */
 function paint(aspect: number): [HTMLCanvasElement, HTMLCanvasElement] {
+  const font = FONT()
   const make = (mask: boolean) => {
     const c = document.createElement('canvas')
     c.width = 2048
@@ -98,7 +98,7 @@ function paint(aspect: number): [HTMLCanvasElement, HTMLCanvasElement] {
     ctx.textBaseline = 'alphabetic'
 
     const ground = ctx.createLinearGradient(0, 0, w, h)
-    ground.addColorStop(0, '#fffdf8')
+    ground.addColorStop(0, '#ffffff')
     ground.addColorStop(0.55, '#f3f7fe')
     ground.addColorStop(1, '#dfeafb')
     ctx.fillStyle = mask ? '#000' : ground
@@ -108,11 +108,11 @@ function paint(aspect: number): [HTMLCanvasElement, HTMLCanvasElement] {
     leaf.addColorStop(0.2, '#c79a3f')
     leaf.addColorStop(0.5, '#a87a25')
     leaf.addColorStop(0.8, '#cfa652')
-    const gold = mask ? '#fff' : leaf
+    const bright = mask ? '#fff' : leaf
     const blue = mask ? '#000' : '#173a75'
 
     // A gold hem, and a hair-fine line just inside it.
-    ctx.strokeStyle = gold
+    ctx.strokeStyle = bright
     ctx.lineWidth = 7
     ctx.strokeRect(2, 2, w - 4, h - 4)
     ctx.lineWidth = 1
@@ -124,7 +124,7 @@ function paint(aspect: number): [HTMLCanvasElement, HTMLCanvasElement] {
       spaced(ctx, text, (w - spacedWidth(ctx, text, gap)) / 2, y, gap)
     }
     const rule = (y: number, half: number) => {
-      ctx.fillStyle = gold
+      ctx.fillStyle = bright
       ctx.fillRect(w / 2 - half, y, half - 12, 1.6)
       ctx.fillRect(w / 2 + 12, y, half - 12, 1.6)
       ctx.beginPath()
@@ -135,7 +135,7 @@ function paint(aspect: number): [HTMLCanvasElement, HTMLCanvasElement] {
       ctx.fill()
     }
 
-    const places = 'KOREA  ·  UNITED STATES  ·  UNITED KINGDOM'
+    const places = 'Korea  ·  United States  ·  United Kingdom'
     if (aspect > 2.4) {
       // One line on a long banner, sized to leave a generous margin whichever
       // font is available.
@@ -144,30 +144,30 @@ function paint(aspect: number): [HTMLCanvasElement, HTMLCanvasElement] {
       let a = 0
       let b = 0
       const measure = () => {
-        ctx.font = `600 ${size}px ${SERIF}`
-        a = spacedWidth(ctx, 'IES', 6)
-        ctx.font = `500 ${size}px ${SERIF}`
-        b = spacedWidth(ctx, 'Global Foundation', 1.5)
+        ctx.font = `600 ${size}px ${font}`
+        a = spacedWidth(ctx, 'IES', -1)
+        ctx.font = `600 ${size}px ${font}`
+        b = spacedWidth(ctx, 'Global Foundation', -1.5)
       }
       measure()
       size *= (w * 0.8) / (a + b + 30)
       measure()
       let x = (w - a - b - 30) / 2
-      ctx.font = `600 ${size}px ${SERIF}`
-      ctx.fillStyle = gold
-      x = spaced(ctx, 'IES', x, y, 6) + 24
-      ctx.font = `500 ${size}px ${SERIF}`
+      ctx.font = `600 ${size}px ${font}`
+      ctx.fillStyle = bright
+      x = spaced(ctx, 'IES', x, y, -1) + 24
+      ctx.font = `600 ${size}px ${font}`
       ctx.fillStyle = blue
-      spaced(ctx, 'Global Foundation', x, y, 1.5)
+      spaced(ctx, 'Global Foundation', x, y, -1.5)
       rule(h * 0.69, 150)
-      centred(places, `500 17px ${SANS}`, 3.4, h * 0.815, blue)
+      centred(places, `500 19px ${font}`, 0.2, h * 0.815, blue)
     } else {
-      centred('IES', `600 ${h * 0.36}px ${SERIF}`, 16, h * 0.43, gold)
-      ctx.font = `500 100px ${SERIF}`
-      const size = (100 * w * 0.8) / spacedWidth(ctx, 'Global Foundation', 1)
-      centred('Global Foundation', `500 ${size}px ${SERIF}`, 1, h * 0.64, blue)
+      centred('IES', `600 ${h * 0.36}px ${font}`, -2, h * 0.43, bright)
+      ctx.font = `600 100px ${font}`
+      const size = (100 * w * 0.8) / spacedWidth(ctx, 'Global Foundation', -1.5)
+      centred('Global Foundation', `600 ${size}px ${font}`, -1.5, h * 0.64, blue)
       rule(h * 0.745, 190)
-      centred(places, `500 25px ${SANS}`, 3, h * 0.845, blue)
+      centred(places, `500 30px ${font}`, 0, h * 0.845, blue)
     }
     return c
   }
@@ -327,7 +327,7 @@ export class Silk {
     const t = pose.time
     for (let i = 0; i < COLS; i++) {
       const s = 1 - i / (COLS - 1)
-      const pull = 0.085 - 0.05 * s
+      const pull = 0.17 - 0.08 * s
       for (let j = 0; j < ROWS; j++) {
         const k = (i * ROWS + j) * 3
         this.guide(i, j, pose, target)
