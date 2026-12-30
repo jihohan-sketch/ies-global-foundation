@@ -1,11 +1,13 @@
-import type { CSSProperties } from 'react'
+import { useRef, type CSSProperties } from 'react'
 import { UpcomingEvent } from '@/components/events/EventRow'
 import { Activities } from '@/components/home/Activities'
 import { PersonCard } from '@/components/home/PersonCard'
 import { Years } from '@/components/home/Years'
+import { DragRail } from '@/components/motion/DragRail'
 import { Odometer } from '@/components/motion/Odometer'
+import { RailArrows } from '@/components/motion/RailArrows'
 import { TransitionLink } from '@/components/motion/TransitionLink'
-import { LeadStory, StoryRow } from '@/components/news/StoryTile'
+import { LeadStory, StoryTile } from '@/components/news/StoryTile'
 import { Picture } from '@/components/ui/Picture'
 import { eventById, ongoingEvents, upcomingEvents } from '@/content/events'
 import { branchesCopy, closingCta, council, hero, howWeWork, impactCopy, latestCopy, purpose } from '@/content/home'
@@ -132,22 +134,26 @@ function Branches() {
 }
 
 function Latest() {
+  const wrap = useRef<HTMLDivElement>(null)
   const lead = leadOf(stories)
   const upcoming = upcomingEvents().slice(0, 2)
   const ongoing = ongoingEvents()
   return (
-    <section id="news" aria-labelledby="news-heading" tabIndex={-1} className="section !pt-0 container-page">
-      <div data-reveal="up" className="mb-10 flex flex-wrap items-end justify-between gap-4">
+    <section id="news" aria-labelledby="news-heading" tabIndex={-1} className="section !pt-0 overflow-hidden">
+      <div data-reveal="up" className="container-page mb-8 flex flex-wrap items-end justify-between gap-4">
         <h2 id="news-heading" className="text-h2">{latestCopy.heading}</h2>
-        <TransitionLink to="/news" className="btn btn-navy"><span className="btn-label">All news and stories</span></TransitionLink>
+        <div className="flex flex-wrap items-center gap-3">
+          <TransitionLink to="/news" className="btn btn-navy"><span className="btn-label">All news and stories</span></TransitionLink>
+          <RailArrows wrap={wrap} what="stories" />
+        </div>
       </div>
-      <div className="news-grid">
-        {lead && <LeadStory story={lead} level="h3" />}
-        <ul className="news-list">
-          {stories.filter((s) => s !== lead).slice(0, 5).map((s) => <StoryRow key={s.slug} story={s} />)}
-        </ul>
+      <div ref={wrap}>
+        <DragRail label={latestCopy.heading} itemClassName="news-rail">
+          {lead && <li className="news-lead"><LeadStory story={lead} level="h3" /></li>}
+          {stories.filter((s) => s !== lead).map((s) => <StoryTile key={s.slug} story={s} level="h3" />)}
+        </DragRail>
       </div>
-      <div className="calendar-card">
+      <div className="container-page mt-10"><div className="calendar-card">
         <h3 className="text-h3">{latestCopy.events}</h3>
         <div>
           {upcoming.length > 0 ? (
@@ -165,7 +171,7 @@ function Latest() {
           )}
         </div>
         <TransitionLink to="/events" className="btn btn-navy"><span className="btn-label">Open the calendar</span></TransitionLink>
-      </div>
+      </div></div>
     </section>
   )
 }
@@ -183,7 +189,7 @@ function Council() {
           <div className="space-y-3 text-ink-soft lg:pt-3"><p>{council.intro}</p><p>{council.contribution}</p></div>
         </div>
         <h3 className="sr-only">{council.membersLabel}</h3>
-        <ul className="mt-12 grid grid-cols-2 gap-x-5 gap-y-10 lg:grid-cols-4">
+        <ul className="people-row">
           {top.map((p) => <PersonCard key={p.id} person={p} />)}
         </ul>
         <div className="mt-14 grid gap-x-5 gap-y-8 lg:grid-cols-4">

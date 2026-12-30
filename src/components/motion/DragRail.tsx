@@ -78,6 +78,8 @@ export function DragRail({
     const release = () => {
       if (!down) return
       down = false
+      // Only the click that ends this drag is swallowed, not a later one.
+      window.setTimeout(() => (moved = 0))
       const glide = () => {
         v *= 0.92
         el.scrollLeft -= v
@@ -93,15 +95,22 @@ export function DragRail({
         e.stopPropagation()
       }
     }
+    // Cards are links and pictures, which the browser would otherwise pick up
+    // and drag away, ending ours after a few pixels.
+    const dragstart = (e: DragEvent) => e.preventDefault()
+    el.addEventListener('dragstart', dragstart)
     el.addEventListener('pointerdown', pointerdown)
     window.addEventListener('pointermove', pointermove)
     window.addEventListener('pointerup', release)
+    window.addEventListener('pointercancel', release)
     el.addEventListener('click', click, true)
     return () => {
       cancelAnimationFrame(raf)
       el.removeEventListener('pointerdown', pointerdown)
       window.removeEventListener('pointermove', pointermove)
       window.removeEventListener('pointerup', release)
+      window.removeEventListener('pointercancel', release)
+      el.removeEventListener('dragstart', dragstart)
       el.removeEventListener('click', click, true)
     }
   }, [fine])

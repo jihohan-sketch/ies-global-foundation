@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { TransitionLink } from '@/components/motion/TransitionLink'
 import { DragRail } from '@/components/motion/DragRail'
+import { RailArrows } from '@/components/motion/RailArrows'
 import { Picture } from '@/components/ui/Picture'
 import { eventsByTheme, themeLabels, type EventTheme } from '@/content/events'
 import { work } from '@/content/home'
@@ -18,12 +19,6 @@ export function Activities() {
   useEffect(() => {
     wrap.current?.querySelector('ul')?.scrollTo({ left: 0 })
   }, [theme])
-
-  const step = (dir: 1 | -1) => {
-    const ul = wrap.current?.querySelector('ul')
-    const card = ul?.querySelector('li')
-    if (ul && card) ul.scrollBy({ left: dir * (card.offsetWidth + 20), behavior: 'smooth' })
-  }
 
   return (
     <section id="work" aria-labelledby="work-heading" tabIndex={-1} className="section overflow-hidden bg-bone">
@@ -46,10 +41,7 @@ export function Activities() {
             <h3 className="text-h3">{work[theme].heading}</h3>
             <p className="mt-2 text-ink-soft">{work[theme].intro}</p>
           </div>
-          <div className="flex gap-2 max-md:hidden">
-            <button type="button" onClick={() => step(-1)} className="round-btn" aria-label="Previous activities">←</button>
-            <button type="button" onClick={() => step(1)} className="round-btn" aria-label="More activities">→</button>
-          </div>
+          <RailArrows wrap={wrap} what="activities" />
         </div>
       </div>
       <div ref={wrap}>
