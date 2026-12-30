@@ -27,7 +27,7 @@ function Hero() {
       <div className="container-page hero-copy hero-line">
         <div>
           <p className="eyebrow">{hero.eyebrow}</p>
-          <h1 id="hero-heading" className="text-display mt-3 max-w-[10ch] text-white sm:max-w-none">
+          <h1 id="hero-heading" className="text-display mt-3 text-white">
             {hero.headline.split('. ').map((s, i, all) => (
               <span key={s} className="block">{i < all.length - 1 ? `${s}.` : s}{' '}</span>
             ))}

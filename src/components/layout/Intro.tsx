@@ -59,6 +59,8 @@ function Opening({ onDone }: { onDone: () => void }) {
   }, [skip])
 
   useEffect(() => {
+    // Counted from before the set-up, which can take a while on a slow device.
+    const began = performance.now()
     // A fresh canvas per run: a disposed WebGL context cannot be reused.
     const c = document.createElement('canvas')
     c.className = 'opening-silk'
@@ -93,8 +95,7 @@ function Opening({ onDone }: { onDone: () => void }) {
     const trail: { t: number; x: number; y: number }[] = []
     let t = 0
     let owed = 0
-    const began = performance.now()
-    let last = began
+    let last = performance.now()
     let raf = 0
     let open = -1
     let slow = 0
@@ -163,7 +164,7 @@ function Opening({ onDone }: { onDone: () => void }) {
       }
       render()
       // The clock on the wall wins on a slow device, so it never overstays.
-      if (t >= CUES.end || open > 1.35 || now - began > 2400) return onDone()
+      if (t >= CUES.end || open > 1.35 || now - began > 2100) return onDone()
       raf = requestAnimationFrame(frame)
     }
     raf = requestAnimationFrame(frame)

@@ -193,3 +193,4 @@ a.year-card:hover { background: var(--color-bone); }
 .news-list { display: flex; flex-direction: column; justify-content: space-between; }
 .news-grid .lead-story-photo { aspect-ratio: 16 / 10; }
 .join-form { background: #fff; box-shadow: var(--shadow); }
+@media (width < 30rem) { .site-bar .menu-button { gap: 0.55rem; padding-inline: 0.95rem; } .site-bar a[aria-label] { min-width: 0; } }
